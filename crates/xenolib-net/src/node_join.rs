@@ -469,9 +469,97 @@ fn answer(n: &Shared, t: &Ticket) -> R<Value> {
 #[cfg(test)]
 mod person_tests {
     use super::*;
+    use crate::node::{Common, Options};
     use crate::persist::{Memory, Persist};
+    use crate::sink::{LogSink, SinkSlot};
+    use std::path::Path;
+    use std::sync::atomic::{AtomicBool, Ordering};
+    use std::sync::Mutex;
+    use xenolib_id::presence::UserCheck;
+    use xenolib_id::sign::{Signer, VerifyingKey};
+    use xenolib_id::vault::{DeviceKey, Vault};
 
-    fn identity(name: &str, vault: impl xenolib_id::vault::Vault + 'static) -> (Arc<identity::Identity>, Arc<dyn Persist>, std::path::PathBuf) {
+    /// The fake keys, with a person who hears what they're asked and
+    /// answers as told.
+    #[derive(Clone, Default)]
+    struct Person {
+        asked: Arc<Mutex<Vec<String>>>,
+        refuses: Arc<AtomicBool>,
+    }
+
+    impl UserCheck for Person {
+        fn confirm(&self, reason: &str) -> xenolib_id::R<()> {
+            self.asked.locked().push(reason.to_string());
+            if self.refuses.load(Ordering::SeqCst) {
+                return Err(xenolib_id::IdError::refused("no"));
+            }
+            Ok(())
+        }
+    }
+
+    impl Vault for Person {
+        fn machine_signer(&self, dir: &Path) -> xenolib_id::R<Box<dyn Signer>> {
+            Vault::machine_signer(&xenolib_keys::Fake { allow: true }, dir)
+        }
+        fn device(&self, dir: &Path) -> xenolib_id::R<Option<DeviceKey>> {
+            let key = Vault::device(&xenolib_keys::Fake { allow: true }, dir)?;
+            Ok(key.map(|k| DeviceKey { check: Some(Box::new(self.clone())), ..k }))
+        }
+        fn seal(&self, _to: &VerifyingKey, _secret: &[u8]) -> xenolib_id::R<Option<Vec<u8>>> {
+            Ok(None)
+        }
+        fn open(&self, _dir: &Path, _sealed: &[u8], _reason: &str) -> xenolib_id::R<Vec<u8>> {
+            Err(xenolib_id::IdError::internal("nothing is sealed here"))
+        }
+        fn asking(&self, _reason: &str, f: &mut dyn FnMut()) {
+            f();
+        }
+        fn marks_chains(&self) -> bool {
+            true
+        }
+    }
+
+    #[test]
+    fn a_joiner_that_names_a_device_the_person_has_is_let_act_as_them_only_when_they_say_so() {
+        let person = Person::default();
+        let (id, kept, d) = identity("claims", person.clone());
+        let log: crate::sink::LogFn = Arc::new(|_: &str, _: &str| {});
+        let opts = Options::new(&d, kept, "0.0.0-test", "linux", log.clone());
+        let node = Node::open_in(opts, Arc::new(SinkSlot::new(Arc::new(LogSink::new(log)))), Common::new(id.clone()), None).unwrap();
+        node.create("home", "studio", true).unwrap();
+        let own = id.device_key().unwrap().unwrap().signer.public();
+
+        // A guest that names studio's own device, which every member can read.
+        let (guest, guest_machine) = (HostKey::generate().unwrap(), xenolib_id::sign::SeedSigner::from_seed(&[7; 32], xenolib_id::sign::KeyHome::File).unwrap());
+        let join = |device: &VerifyingKey| {
+            json!({
+                "machine": guest_machine.public().to_json(),
+                "throwaway": true,
+                "device": identity::device_json(device, xenolib_log::person::DeviceKind::Weaker, "guest"),
+            })
+        };
+        person.asked.locked().clear();
+        let e = node.shared().sign_in("guest", *guest.public(), false, &join(&own)).unwrap();
+        assert_eq!(e.host.device, Some(own.id()));
+        let asked = std::mem::take(&mut *person.asked.locked());
+        assert_eq!(asked.len(), 2, "{asked:?}");
+        assert!(asked[0].contains("let guest act as you") && asked[1].contains("add guest"), "{asked:?}");
+
+        // Turned down, it isn't signed in.
+        person.refuses.store(true, Ordering::SeqCst);
+        assert!(node.shared().sign_in("guest", *guest.public(), false, &join(&own)).is_err());
+        assert_eq!(std::mem::take(&mut *person.asked.locked()).len(), 1, "it stops at the first no");
+        person.refuses.store(false, Ordering::SeqCst);
+
+        // A device of its own is paired, which asks in its own words.
+        let fresh = xenolib_id::sign::SeedSigner::from_seed(&[8; 32], xenolib_id::sign::KeyHome::File).unwrap().public();
+        node.shared().sign_in("guest", *guest.public(), false, &join(&fresh)).unwrap();
+        let asked = std::mem::take(&mut *person.asked.locked());
+        assert!(asked.len() == 2 && asked[0].contains("pair a machine"), "{asked:?}");
+        let _ = std::fs::remove_dir_all(d);
+    }
+
+    fn identity(name: &str, vault: impl Vault + 'static) -> (Arc<identity::Identity>, Arc<dyn Persist>, std::path::PathBuf) {
         let d = std::env::temp_dir().join(format!("xenonet-take-person-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
         let kept: Arc<dyn Persist> = Arc::new(Memory::default());

@@ -269,6 +269,9 @@ impl Shared {
         }
         keep_all(&self.common, &t);
         self.common.relays_due.notify_one();
+        // After the members are admitted by it, so a connection the actors
+        // see from now on names the networks as the chains do.
+        self.common.chains_changed();
     }
 
     /// The members this network wants kept connected, each with whether it

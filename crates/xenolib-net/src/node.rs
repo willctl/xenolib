@@ -278,6 +278,15 @@ impl Common {
         self.shareds().into_iter().find(|s| s.network().is_some_and(|n| n.id == network))
     }
 
+    /// Tells the actors forwarded for that a network's chain or a person's
+    /// changed, while link/2 runs.
+    pub(crate) fn chains_changed(&self) {
+        let forwards = self.link2.reading().as_ref().and_then(|t| t.forwards.clone());
+        if let Some(f) = forwards {
+            f.chains_changed();
+        }
+    }
+
     pub(crate) fn set_nets(&self, nets: Vec<Weak<Shared>>) {
         *self.nets.writing() = nets;
     }
@@ -444,7 +453,12 @@ impl Shared {
     pub fn offer_person(&self, v: &Value) -> bool {
         let (Some(person), Some(entries)) = (v.get("person").and_then(Value::as_str), v.get("entries").and_then(Value::as_array)) else { return false };
         match self.identity.offer(person, entries) {
-            Ok(new) => new,
+            Ok(new) => {
+                if new {
+                    self.common.chains_changed();
+                }
+                new
+            }
             Err(e) => {
                 self.log("net.person", &format!("a person's chain from the network wasn't taken: {}", e.message));
                 false
@@ -780,7 +794,10 @@ impl Shared {
     /// person made the ticket at XenoNet's window, and this is its join,
     /// within the ticket's ten minutes, so it may ask them: once to admit,
     /// and to pair once more (twice where the root key is sealed to the
-    /// device key).
+    /// device key). A device the person has already needs no pairing, but
+    /// the request doesn't prove the machine joining holds it, and the entry
+    /// says that machine acts as the person: so they're asked that too,
+    /// with the device named.
     pub fn sign_in(&self, host: &str, keys: PublicKeys, window: bool, join: &Value) -> R<Entry> {
         let net = self.network().ok_or_else(not_in)?;
         self.identity.same_kind_as(join)?;
@@ -791,6 +808,10 @@ impl Shared {
         if let Some(d) = join.get("device").and_then(identity::parse_device) {
             if owner.is_some() && owner == self.identity.person_id() {
                 let id = d.key.id();
+                if let Some(label) = self.identity.chain().person().and_then(|p| p.active_device(&id).map(|d| d.label.clone())) {
+                    let act = crate::codec::sha256(format!("{host}\n{}\n{id}", machine.id()).as_bytes());
+                    self.identity.prove(true, xenolib_log::person::PAIR, &act, &format!("let {host} act as you, as your device {label}"), now)?;
+                }
                 match self.identity.pair(true, d, now) {
                     Ok(_) => device = Some(id),
                     // Only the machine holding the person's root key pairs a

@@ -290,6 +290,9 @@ fn a_forwarded_protocol_reaches_members_only_one_actor_holds_an_alpn_and_revokin
         assert_eq!(dial.chains().await?, json!({ "networks": [], "persons": [], "roots": [] }), "none set: empty lists");
         f.set_chains(Arc::new(|| json!({ "networks": [{ "id": N1 }], "persons": [], "roots": [] })));
         assert_eq!(dial.chains().await?["networks"][0]["id"], N1);
+        // Told when they change, to ask for them again.
+        f.chains_changed();
+        assert_eq!(dial.told().await, Some(json!({ "t": "chains" })));
         let second = ForwardDial::attach(duplex(f.clone()), "tok-a2", SYNC).await.err().map(|e| e.code);
         assert_eq!(second, Some("taken"), "one actor per ALPN");
         // Refused before anything is forwarded: C is in none of A's networks.

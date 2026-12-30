@@ -142,6 +142,7 @@ impl Nodes {
                 for s in n.common.shareds() {
                     s.push_person(e.n);
                 }
+                n.common.chains_changed();
             }
         }));
         Ok(nodes)

@@ -349,6 +349,17 @@ impl Forwards {
         true
     }
 
+    /// Tells every actor attached that the chains this machine holds changed
+    /// (`told {body: {t: "chains"}}`), so it asks for them again: a machine
+    /// removed from one network keeps its connection by another, and what
+    /// the actor decides on its own copies would go on counting it in.
+    pub fn chains_changed(&self) {
+        let sessions: Vec<Arc<Session>> = self.state.locked().sessions.values().cloned().collect();
+        for s in sessions {
+            s.send(json!({ "t": "told", "body": { "t": "chains" } }));
+        }
+    }
+
     /// The grant of the actor attached on `alpn` now.
     pub fn attached_grant(&self, alpn: &str) -> Option<Grant> {
         let a = self.forwardable.get(alpn)?;
