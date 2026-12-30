@@ -273,14 +273,16 @@ impl Held {
         use std::process::Stdio;
         cmd.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).process_group(0);
         // Looked at before the pipe is made, so its ends aren't in it.
+        let strays = left_open();
+        let ceiling = fd_ceiling();
         let mut ends: Option<(OwnedFd, OwnedFd)> = None;
         if let Some(g) = &give {
-            let strays = left_open();
-            let ceiling = fd_ceiling();
             let (read, write) = std::io::pipe()?;
             let (read, write): (OwnedFd, OwnedFd) = (read.into(), write.into());
-            give_fd(&mut cmd, read.as_raw_fd(), g.at, strays, ceiling);
+            child_fds(&mut cmd, Some((read.as_raw_fd(), g.at)), strays, ceiling);
             ends = Some((read, write));
+        } else {
+            child_fds(&mut cmd, None, strays, ceiling);
         }
         let mut child = cmd.spawn()?;
         let group = libc::pid_t::try_from(child.id()).map_err(|_| std::io::Error::other("a process id too large for a group"));
@@ -359,21 +361,25 @@ impl Drop for Held {
 
 #[cfg(unix)]
 #[expect(unsafe_code, reason = "pre_exec, which std marks unsafe")]
-fn give_fd(cmd: &mut std::process::Command, from: libc::c_int, at: libc::c_int, strays: Vec<libc::c_int>, ceiling: libc::c_int) {
+fn child_fds(cmd: &mut std::process::Command, pipe: Option<(libc::c_int, libc::c_int)>, strays: Vec<libc::c_int>, ceiling: libc::c_int) {
     use std::os::unix::process::CommandExt;
     // SAFETY: the closure makes only dup2, fcntl and syscall calls,
     // which are async-signal-safe, and touches no memory of the parent's but
     // the list it owns.
     unsafe {
         cmd.pre_exec(move || {
-            place(from, at)?;
-            shut(&strays, at, ceiling);
+            if let Some((from, at)) = pipe {
+                place(from, at)?;
+                shut(&strays, at, ceiling);
+            } else {
+                shut(&strays, libc::STDERR_FILENO, ceiling);
+            }
             Ok(())
         });
     }
 }
 
-/// The descriptors of ours from 4 up that don't close on exec, by what the
+/// The descriptors of ours from 3 up that don't close on exec, by what the
 /// process holds open now. Read before the pipe is made.
 #[cfg(unix)]
 #[expect(unsafe_code, reason = "fcntl(2), which std doesn't wrap")]
@@ -384,7 +390,7 @@ fn left_open() -> Vec<libc::c_int> {
         .filter(|&fd| {
             // SAFETY: F_GETFD on a number reads only the flags; one that isn't open answers -1.
             let flags = unsafe { libc::fcntl(fd, libc::F_GETFD) };
-            fd >= 4 && flags >= 0 && flags & libc::FD_CLOEXEC == 0
+            fd >= 3 && flags >= 0 && flags & libc::FD_CLOEXEC == 0
         })
         .collect()
 }
@@ -755,9 +761,9 @@ mod tests {
         }
         let careful = std::fs::File::open("/dev/null").expect("opens");
         let out = held(&format!("[ -e /dev/fd/3 ] && echo three; {OPEN_FROM_4}"), Some("made-up-token-nova"));
-        drop((stray, careful));
         assert_eq!(out, "three\ndone\n", "descriptors 0-3 and no other: {out}");
-        let out = held(OPEN_FROM_4, None);
+        let out = held(&format!("[ -e /dev/fd/3 ] && echo three; {OPEN_FROM_4}"), None);
+        drop((stray, careful));
         assert_eq!(out, "done\n", "a held run without a descriptor to give has none either: {out}");
     }
 
