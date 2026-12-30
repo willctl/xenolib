@@ -40,7 +40,7 @@ or [Xenolith manifest](https://github.com/willctl/xenolith/blob/main/rust/Cargo.
 ```sh
 cargo fmt --all --check
 cargo clippy --workspace --all-targets --locked -- -D warnings
-cargo test --workspace --locked
+cargo test --workspace --locked --features xenolib-os/follow
 cargo doc --workspace --no-deps --locked
 ```
 
