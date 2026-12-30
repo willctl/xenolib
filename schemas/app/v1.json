@@ -1,0 +1,307 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://xenonet.dev/schemas/app/v1.json",
+  "$comment": "Written from crates/xenolib-model by cargo test -p xenolib-model. Change the type there, not this file.",
+  "title": "An app",
+  "description": "An app XenoNet knows sessions of, and what's fixed about it, as the app registry (core/apps.js) lists it. The apps XenoNet only observes have their id, name and numbat's names only.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "What its session ids begin with: <id>:<the run's id>",
+      "pattern": "^[a-z0-9][a-z0-9-]*$"
+    },
+    "name": {
+      "type": "string",
+      "description": "What it's called"
+    },
+    "numbat": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The names numbat records its runs under"
+    },
+    "products": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9-]+\\/[a-z0-9-]+$"
+      },
+      "description": "Its vendor products (<vendor>/<product>), each one of the provider drift check's, which lists their sources"
+    },
+    "roots": {
+      "type": "object",
+      "properties": {
+        "env": {
+          "type": "string",
+          "description": "The environment variable that moves its folder"
+        },
+        "default": {
+          "type": "string",
+          "pattern": "^~(\\/.*)?$",
+          "description": "Its folder when the variable isn't set"
+        },
+        "elsewhere": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^~(\\/.*)?$"
+          },
+          "description": "Files the variable moves too, which are elsewhere when it isn't set: each file's name, and the folder it's in then"
+        }
+      },
+      "required": [
+        "env",
+        "default"
+      ],
+      "additionalProperties": {}
+    },
+    "context": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991,
+      "description": "Its context window, in tokens, until a transcript says otherwise"
+    },
+    "identity": {
+      "type": "string",
+      "enum": [
+        "claude",
+        "chatgpt"
+      ],
+      "description": "The kind of account it runs under, as identity/v1 has it"
+    },
+    "limits": {
+      "type": "string",
+      "enum": [
+        "claude",
+        "codex"
+      ],
+      "description": "Its plan limits, as live/snapshot/v1's limits name them"
+    },
+    "team": {
+      "type": "string",
+      "description": "The developer team that signs it, codesign's TeamIdentifier",
+      "pattern": "^[A-Z0-9]{10}$"
+    },
+    "checked": {
+      "type": "string",
+      "description": "The version of the app XenoNet's readers were last checked against; the doctor compares it with the installed one",
+      "pattern": "^\\d+\\.\\d+\\.\\d+"
+    },
+    "connect": {
+      "type": "object",
+      "properties": {
+        "format": {
+          "type": "string",
+          "enum": [
+            "claude-settings",
+            "codex-hooks",
+            "grok-hooks"
+          ],
+          "description": "Where and how XenoNet adds its hooks: Claude Code's settings.json, Codex's hooks.json, or Grok Build's hooks folder and config.toml"
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "string"
+                  }
+                ],
+                "minItems": 1,
+                "maxItems": 1,
+                "items": false
+              },
+              {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ],
+                "minItems": 2,
+                "maxItems": 2,
+                "items": false
+              }
+            ]
+          },
+          "description": "The hook events XenoNet adds, in order, each with the matcher it takes, if any"
+        },
+        "unheard": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The hook events whose answers it passes over: XenoNet tells it nothing then, and keeps its messages for an event it hears"
+        }
+      },
+      "required": [
+        "format",
+        "events"
+      ],
+      "additionalProperties": {}
+    },
+    "editTools": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "For a native reader, the tools whose calls are edits"
+    },
+    "has": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "lines",
+          "sessions",
+          "native",
+          "connect",
+          "delivery",
+          "processes",
+          "caller",
+          "open"
+        ]
+      },
+      "description": "What XenoNet can do with it at most; what it can do with a session is the session's own"
+    },
+    "counted": {
+      "type": "boolean",
+      "description": "The map's stats count its sessions, under its id"
+    },
+    "headless": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The arguments that run one turn with the prompt after them, for an agent an OpenShell sandbox runs"
+    },
+    "acp": {
+      "type": "object",
+      "properties": {
+        "command": {
+          "type": "string",
+          "description": "The program, by its name on the PATH; the app's adapter may find it elsewhere"
+        },
+        "args": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Its arguments"
+        }
+      },
+      "required": [
+        "command",
+        "args"
+      ],
+      "description": "The command that runs it as an agent of the Agent Client Protocol, v1, for an app XenoNet starts sessions of over ACP",
+      "additionalProperties": {}
+    },
+    "routing": {
+      "type": "object",
+      "properties": {
+        "order": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991,
+          "description": "Where it goes among the candidates, from 1"
+        },
+        "description": {
+          "type": "string",
+          "description": "What it's good for, as the decider reads it"
+        }
+      },
+      "required": [
+        "order",
+        "description"
+      ],
+      "description": "As a candidate for a routing suggestion: its place among the candidates and what it's good for",
+      "additionalProperties": {}
+    },
+    "mcpStatus": {
+      "type": "boolean",
+      "description": "Its own server lists the MCP servers it runs and their catalogs, which XenoNet asks when one of its sessions uses a server"
+    },
+    "reserved": {
+      "type": "object",
+      "properties": {
+        "names": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The names it goes by, which no actor's name or product reads as"
+        },
+        "makers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Its makers, which no actor's product reads as"
+        },
+        "slugs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The actor slugs kept for it"
+        }
+      },
+      "required": [
+        "names",
+        "makers",
+        "slugs"
+      ],
+      "description": "What no actor may pass for: the names it goes by and its makers, and the actor slugs kept for it",
+      "additionalProperties": {}
+    },
+    "reportsSpend": {
+      "type": "boolean",
+      "description": "Its sessions report what they spent, which the spend view shows under its name"
+    },
+    "sorts": {
+      "type": "boolean",
+      "description": "XenoNet runs turns of its own with it: the narration, and the sort of the projects folder into projects, whose picks name it as theirs"
+    },
+    "handoff": {
+      "type": "object",
+      "properties": {
+        "entries": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991,
+          "description": "The entries of one of its sessions' transcripts a handoff reads"
+        },
+        "clip": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991,
+          "description": "The characters of where the work left off that a brief for it keeps"
+        }
+      },
+      "required": [
+        "entries",
+        "clip"
+      ],
+      "description": "How a handoff carries a session of it or to it, where that isn't 80 transcript entries read and 1500 characters kept of where the work left off",
+      "additionalProperties": {}
+    }
+  },
+  "required": [
+    "id",
+    "name",
+    "numbat"
+  ],
+  "additionalProperties": {}
+}

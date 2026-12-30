@@ -1,0 +1,734 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://xenonet.dev/schemas/system/v1.json",
+  "$comment": "Written from crates/xenolib-model by cargo test -p xenolib-model. Change the type there, not this file.",
+  "title": "A computer's load",
+  "description": "What a computer running XenoNet is doing: its CPU, memory and GPUs now and lately, and what the parts are.",
+  "type": "object",
+  "properties": {
+    "at": {
+      "type": "number",
+      "description": "Epoch milliseconds"
+    },
+    "platform": {
+      "type": "string",
+      "maxLength": 32
+    },
+    "arch": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 32
+    },
+    "uptime": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Seconds since the computer started"
+    },
+    "cpu": {
+      "type": "object",
+      "properties": {
+        "model": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 200
+        },
+        "threads": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "ghz": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double",
+          "minimum": 0
+        },
+        "usage": {
+          "type": "number",
+          "maximum": 1,
+          "description": "All of its threads, since the last reading",
+          "minimum": 0
+        },
+        "cores": {
+          "type": "array",
+          "items": {
+            "description": "A share, 0 to 1",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "description": "Each thread's use; left out of a reading from another machine",
+          "maxItems": 1024
+        }
+      },
+      "required": [
+        "model",
+        "threads",
+        "ghz",
+        "usage"
+      ],
+      "additionalProperties": {}
+    },
+    "memory": {
+      "type": "object",
+      "properties": {
+        "total": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Bytes"
+        },
+        "used": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Bytes"
+        }
+      },
+      "required": [
+        "total",
+        "used"
+      ],
+      "additionalProperties": {}
+    },
+    "gpus": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "index": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "usage": {
+            "anyOf": [
+              {
+                "description": "A share, 0 to 1",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "memUsed": {
+            "description": "Its own memory in use; for a GPU that shares the computer's memory (Apple's), the memory it uses of that",
+            "anyOf": [
+              {
+                "description": "Bytes",
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "memTotal": {
+            "description": "Its own memory; for a shared one, the computer's",
+            "anyOf": [
+              {
+                "description": "Bytes",
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "temp": {
+            "description": "°C, where the reader has it (NVIDIA's)",
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "shared": {
+            "description": "It shares the computer's memory, as Apple's GPUs do",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "index",
+          "name",
+          "usage",
+          "memUsed",
+          "memTotal",
+          "temp",
+          "shared"
+        ],
+        "additionalProperties": {}
+      },
+      "maxItems": 16
+    },
+    "gpu": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Where the GPU figures come from: nvidia-smi, ioreg, amdgpu, windows or demo; unavailable when that reader had nothing; null with no reader",
+      "maxLength": 32
+    },
+    "history": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "description": "Epoch milliseconds",
+            "type": "number"
+          },
+          "cpu": {
+            "anyOf": [
+              {
+                "description": "A share, 0 to 1",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "gpu": {
+            "anyOf": [
+              {
+                "description": "A share, 0 to 1",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "mem": {
+            "anyOf": [
+              {
+                "description": "A share, 0 to 1",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "at",
+          "cpu",
+          "gpu",
+          "mem"
+        ],
+        "additionalProperties": {}
+      },
+      "description": "The last few minutes, oldest first; left out of a reading from another machine",
+      "maxItems": 90
+    },
+    "hardware": {
+      "type": "object",
+      "properties": {
+        "platform": {
+          "type": "string",
+          "description": "process.platform: darwin, linux, win32",
+          "maxLength": 32
+        },
+        "arch": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 32
+        },
+        "cpu": {
+          "type": "object",
+          "properties": {
+            "model": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 200
+            },
+            "threads": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991,
+              "description": "Logical processors"
+            },
+            "ghz": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "format": "double",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "model",
+            "threads",
+            "ghz"
+          ],
+          "additionalProperties": {}
+        },
+        "memory": {
+          "type": "object",
+          "properties": {
+            "total": {
+              "type": "number",
+              "minimum": 0,
+              "description": "Bytes"
+            }
+          },
+          "required": [
+            "total"
+          ],
+          "additionalProperties": {}
+        },
+        "gpus": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "memTotal": {
+                "anyOf": [
+                  {
+                    "description": "Bytes",
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "shared": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "name",
+              "memTotal",
+              "shared"
+            ],
+            "additionalProperties": {}
+          },
+          "maxItems": 16
+        }
+      },
+      "required": [
+        "platform",
+        "arch",
+        "cpu",
+        "memory",
+        "gpus"
+      ],
+      "description": "What the parts are, from what the readers read: no names, serials or OS version",
+      "additionalProperties": {}
+    },
+    "hosts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "description": "Epoch milliseconds",
+            "type": "number"
+          },
+          "platform": {
+            "type": "string",
+            "maxLength": 32
+          },
+          "arch": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 32
+          },
+          "uptime": {
+            "description": "Seconds since the computer started",
+            "type": "number",
+            "minimum": 0
+          },
+          "cpu": {
+            "type": "object",
+            "properties": {
+              "model": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 200
+              },
+              "threads": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "ghz": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "format": "double",
+                "minimum": 0
+              },
+              "usage": {
+                "description": "All of its threads, since the last reading",
+                "type": "number",
+                "maximum": 1,
+                "minimum": 0
+              },
+              "cores": {
+                "description": "Each thread's use; left out of a reading from another machine",
+                "type": "array",
+                "items": {
+                  "description": "A share, 0 to 1",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "maxItems": 1024
+              }
+            },
+            "required": [
+              "model",
+              "threads",
+              "ghz",
+              "usage"
+            ],
+            "additionalProperties": {}
+          },
+          "memory": {
+            "type": "object",
+            "properties": {
+              "total": {
+                "description": "Bytes",
+                "type": "number",
+                "minimum": 0
+              },
+              "used": {
+                "description": "Bytes",
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "total",
+              "used"
+            ],
+            "additionalProperties": {}
+          },
+          "gpus": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "index": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "name": {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "usage": {
+                  "anyOf": [
+                    {
+                      "description": "A share, 0 to 1",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "memUsed": {
+                  "description": "Its own memory in use; for a GPU that shares the computer's memory (Apple's), the memory it uses of that",
+                  "anyOf": [
+                    {
+                      "description": "Bytes",
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "memTotal": {
+                  "description": "Its own memory; for a shared one, the computer's",
+                  "anyOf": [
+                    {
+                      "description": "Bytes",
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "temp": {
+                  "description": "°C, where the reader has it (NVIDIA's)",
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "format": "double"
+                },
+                "shared": {
+                  "description": "It shares the computer's memory, as Apple's GPUs do",
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "index",
+                "name",
+                "usage",
+                "memUsed",
+                "memTotal",
+                "temp",
+                "shared"
+              ],
+              "additionalProperties": {}
+            },
+            "maxItems": 16
+          },
+          "gpu": {
+            "description": "Where the GPU figures come from: nvidia-smi, ioreg, amdgpu, windows or demo; unavailable when that reader had nothing; null with no reader",
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 32
+          },
+          "history": {
+            "description": "The last few minutes, oldest first; left out of a reading from another machine",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "at": {
+                  "description": "Epoch milliseconds",
+                  "type": "number"
+                },
+                "cpu": {
+                  "anyOf": [
+                    {
+                      "description": "A share, 0 to 1",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "gpu": {
+                  "anyOf": [
+                    {
+                      "description": "A share, 0 to 1",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "mem": {
+                  "anyOf": [
+                    {
+                      "description": "A share, 0 to 1",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "at",
+                "cpu",
+                "gpu",
+                "mem"
+              ],
+              "additionalProperties": {}
+            },
+            "maxItems": 90
+          },
+          "hardware": {
+            "description": "What the parts are, from what the readers read: no names, serials or OS version",
+            "type": "object",
+            "properties": {
+              "platform": {
+                "description": "process.platform: darwin, linux, win32",
+                "type": "string",
+                "maxLength": 32
+              },
+              "arch": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 32
+              },
+              "cpu": {
+                "type": "object",
+                "properties": {
+                  "model": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 200
+                  },
+                  "threads": {
+                    "description": "Logical processors",
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "ghz": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "format": "double",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "model",
+                  "threads",
+                  "ghz"
+                ],
+                "additionalProperties": {}
+              },
+              "memory": {
+                "type": "object",
+                "properties": {
+                  "total": {
+                    "description": "Bytes",
+                    "type": "number",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "total"
+                ],
+                "additionalProperties": {}
+              },
+              "gpus": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    "memTotal": {
+                      "anyOf": [
+                        {
+                          "description": "Bytes",
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "shared": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "memTotal",
+                    "shared"
+                  ],
+                  "additionalProperties": {}
+                },
+                "maxItems": 16
+              }
+            },
+            "required": [
+              "platform",
+              "arch",
+              "cpu",
+              "memory",
+              "gpus"
+            ],
+            "additionalProperties": {}
+          },
+          "host": {
+            "description": "The machine's id in the network",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{1,31}$"
+          }
+        },
+        "required": [
+          "at",
+          "platform",
+          "arch",
+          "uptime",
+          "cpu",
+          "memory",
+          "gpus",
+          "gpu",
+          "hardware",
+          "host"
+        ],
+        "additionalProperties": {}
+      },
+      "description": "With ?hosts=1: the latest reading each other machine in the network sent this console, its time moved to this clock. Only window hosts' consoles get them, while they watch, from machines that share their load",
+      "maxItems": 200
+    }
+  },
+  "required": [
+    "at",
+    "platform",
+    "arch",
+    "uptime",
+    "cpu",
+    "memory",
+    "gpus",
+    "gpu",
+    "hardware"
+  ],
+  "additionalProperties": {}
+}

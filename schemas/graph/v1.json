@@ -1,0 +1,2103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://xenonet.dev/schemas/graph/v1.json",
+  "$comment": "Written from crates/xenolib-model by cargo test -p xenolib-model. Change the type there, not this file.",
+  "title": "Graph",
+  "description": "The map: the projects folder, its groups and projects, Codex desktop projects, the folders outside it where sessions ran, the sessions, Xenolith and the MCP servers sessions share, with the identities work ran as.",
+  "type": "object",
+  "properties": {
+    "generatedAt": {
+      "type": "number",
+      "description": "Epoch milliseconds"
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "anyOf": [
+          {
+            "description": "A session (session/v1) where it lives on the map",
+            "allOf": [
+              {
+                "$ref": "https://xenonet.dev/schemas/session/v1.json"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "session"
+                  },
+                  "activity": {
+                    "description": "By its last write; an archived session is at most recent",
+                    "type": "string",
+                    "enum": [
+                      "active",
+                      "recent",
+                      "idle"
+                    ]
+                  },
+                  "ranAs": {
+                    "description": "Who it ran as; left out when identities are off",
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "confidence": {
+                        "description": "yours: you pinned it; exact: the app recorded it; likely: signed in at the time; assumed: the only account XenoNet has seen",
+                        "type": "string",
+                        "enum": [
+                          "yours",
+                          "exact",
+                          "likely",
+                          "assumed"
+                        ]
+                      },
+                      "via": {
+                        "description": "How XenoNet knows, in words",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "confidence",
+                      "via"
+                    ],
+                    "additionalProperties": {}
+                  },
+                  "fx": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "fy": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "fz": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "pinned": {
+                    "type": "boolean"
+                  },
+                  "actions": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "enum": [
+                            "open-app",
+                            "preview",
+                            "stats",
+                            "handoff",
+                            "open-folder",
+                            "open-file",
+                            "open-vscode",
+                            "new-claude"
+                          ]
+                        },
+                        "label": {
+                          "type": "string"
+                        },
+                        "client": {
+                          "description": "The page handles it itself, rather than asking the server to open something",
+                          "type": "boolean",
+                          "const": true
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "label"
+                      ],
+                      "additionalProperties": {}
+                    }
+                  },
+                  "host": {
+                    "description": "Null: this machine's map holds its own nodes (the page draws other machines' from their presence)",
+                    "type": "string"
+                  },
+                  "stale": {
+                    "description": "Its host isn't live, so it shows what was true when the host last was",
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "activity",
+                  "fx",
+                  "fy",
+                  "fz",
+                  "pinned",
+                  "actions"
+                ],
+                "additionalProperties": {}
+              }
+            ]
+          },
+          {
+            "description": "A project or group (project/v1) on the map",
+            "allOf": [
+              {
+                "$ref": "https://xenonet.dev/schemas/project/v1.json"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^project:"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "const": "project"
+                  },
+                  "group": {
+                    "type": "boolean"
+                  },
+                  "satelliteOf": {
+                    "description": "The key of the project it orbits: its repo for a worktree, or the project it's named after",
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "repo": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "branch": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "ahead": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "behind": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "staged": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "modified": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "untracked": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "dirty": {
+                            "description": "Lines git status reports: files changed, staged or new",
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "checkedAt": {
+                            "description": "Epoch milliseconds",
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "branch",
+                          "ahead",
+                          "behind",
+                          "staged",
+                          "modified",
+                          "untracked",
+                          "dirty",
+                          "checkedAt"
+                        ],
+                        "additionalProperties": {}
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "identities": {
+                    "description": "Left out when identities are off",
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "role": {
+                          "type": "string",
+                          "enum": [
+                            "owner",
+                            "pushes-as",
+                            "commits-as"
+                          ]
+                        },
+                        "confidence": {
+                          "type": "string",
+                          "enum": [
+                            "yours",
+                            "exact",
+                            "likely",
+                            "assumed"
+                          ]
+                        },
+                        "via": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "role",
+                        "confidence",
+                        "via"
+                      ],
+                      "additionalProperties": {}
+                    }
+                  },
+                  "projectKey": {
+                    "description": "For another machine's project: the project id (prj_…) its checkouts on every machine share",
+                    "type": "string"
+                  },
+                  "fx": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "fy": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "fz": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "pinned": {
+                    "type": "boolean"
+                  },
+                  "actions": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "enum": [
+                            "open-app",
+                            "preview",
+                            "stats",
+                            "handoff",
+                            "open-folder",
+                            "open-file",
+                            "open-vscode",
+                            "new-claude"
+                          ]
+                        },
+                        "label": {
+                          "type": "string"
+                        },
+                        "client": {
+                          "description": "The page handles it itself, rather than asking the server to open something",
+                          "type": "boolean",
+                          "const": true
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "label"
+                      ],
+                      "additionalProperties": {}
+                    }
+                  },
+                  "sessionCount": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "activeCount": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "lastActivity": {
+                    "anyOf": [
+                      {
+                        "description": "Epoch milliseconds",
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "lastSessionAt": {
+                    "anyOf": [
+                      {
+                        "description": "Epoch milliseconds",
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "active": {
+                    "type": "boolean"
+                  },
+                  "host": {
+                    "description": "Null: this machine's map holds its own nodes (the page draws other machines' from their presence)",
+                    "type": "string"
+                  },
+                  "stale": {
+                    "description": "Its host isn't live, so it shows what was true when the host last was",
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind",
+                  "group",
+                  "satelliteOf",
+                  "repo",
+                  "fx",
+                  "fy",
+                  "fz",
+                  "pinned",
+                  "actions",
+                  "sessionCount",
+                  "activeCount",
+                  "lastActivity",
+                  "lastSessionAt",
+                  "active"
+                ],
+                "additionalProperties": {}
+              }
+            ]
+          },
+          {
+            "description": "The projects folder, at the center",
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "const": "core"
+              },
+              "kind": {
+                "type": "string",
+                "const": "core"
+              },
+              "name": {
+                "description": "~/ and the projects folder's name",
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "home": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "fx": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "fy": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "fz": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "pinned": {
+                "type": "boolean"
+              },
+              "actions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "enum": [
+                        "open-app",
+                        "preview",
+                        "stats",
+                        "handoff",
+                        "open-folder",
+                        "open-file",
+                        "open-vscode",
+                        "new-claude"
+                      ]
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "client": {
+                      "description": "The page handles it itself, rather than asking the server to open something",
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "label"
+                  ],
+                  "additionalProperties": {}
+                }
+              },
+              "sessionCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "activeCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "lastActivity": {
+                "anyOf": [
+                  {
+                    "description": "Epoch milliseconds",
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "lastSessionAt": {
+                "anyOf": [
+                  {
+                    "description": "Epoch milliseconds",
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "name",
+              "path",
+              "home",
+              "fx",
+              "fy",
+              "fz",
+              "pinned",
+              "actions",
+              "sessionCount",
+              "activeCount",
+              "lastActivity",
+              "lastSessionAt"
+            ],
+            "additionalProperties": {}
+          },
+          {
+            "description": "A Codex desktop project",
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^native:codex:"
+              },
+              "kind": {
+                "type": "string",
+                "const": "native"
+              },
+              "app": {
+                "type": "string",
+                "const": "codex"
+              },
+              "name": {
+                "type": "string"
+              },
+              "roots": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "fx": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "fy": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "fz": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "pinned": {
+                "type": "boolean"
+              },
+              "actions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "enum": [
+                        "open-app",
+                        "preview",
+                        "stats",
+                        "handoff",
+                        "open-folder",
+                        "open-file",
+                        "open-vscode",
+                        "new-claude"
+                      ]
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "client": {
+                      "description": "The page handles it itself, rather than asking the server to open something",
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "label"
+                  ],
+                  "additionalProperties": {}
+                }
+              },
+              "sessionCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "activeCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "lastActivity": {
+                "anyOf": [
+                  {
+                    "description": "Epoch milliseconds",
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "lastSessionAt": {
+                "anyOf": [
+                  {
+                    "description": "Epoch milliseconds",
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "active": {
+                "type": "boolean"
+              },
+              "host": {
+                "description": "Null: this machine's map holds its own nodes (the page draws other machines' from their presence)",
+                "type": "string"
+              },
+              "stale": {
+                "description": "Its host isn't live, so it shows what was true when the host last was",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "app",
+              "name",
+              "roots",
+              "fx",
+              "fy",
+              "fz",
+              "pinned",
+              "actions",
+              "sessionCount",
+              "activeCount",
+              "lastActivity",
+              "lastSessionAt",
+              "active"
+            ],
+            "additionalProperties": {}
+          },
+          {
+            "description": "A folder outside the projects folder where sessions ran: the home folder, scratch folders, temp, or one folder",
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^zone:"
+              },
+              "kind": {
+                "type": "string",
+                "const": "zone"
+              },
+              "name": {
+                "type": "string"
+              },
+              "path": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "app": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "claude",
+                      "codex"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "external": {
+                "type": "boolean",
+                "const": true
+              },
+              "fx": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "fy": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "fz": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "pinned": {
+                "type": "boolean"
+              },
+              "actions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "enum": [
+                        "open-app",
+                        "preview",
+                        "stats",
+                        "handoff",
+                        "open-folder",
+                        "open-file",
+                        "open-vscode",
+                        "new-claude"
+                      ]
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "client": {
+                      "description": "The page handles it itself, rather than asking the server to open something",
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "label"
+                  ],
+                  "additionalProperties": {}
+                }
+              },
+              "sessionCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "activeCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "lastActivity": {
+                "anyOf": [
+                  {
+                    "description": "Epoch milliseconds",
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "lastSessionAt": {
+                "anyOf": [
+                  {
+                    "description": "Epoch milliseconds",
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "active": {
+                "type": "boolean"
+              },
+              "host": {
+                "description": "Null: this machine's map holds its own nodes (the page draws other machines' from their presence)",
+                "type": "string"
+              },
+              "stale": {
+                "description": "Its host isn't live, so it shows what was true when the host last was",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "name",
+              "path",
+              "app",
+              "external",
+              "fx",
+              "fy",
+              "fz",
+              "pinned",
+              "actions",
+              "sessionCount",
+              "activeCount",
+              "lastActivity",
+              "lastSessionAt",
+              "active"
+            ],
+            "additionalProperties": {}
+          },
+          {
+            "description": "The shared context: Xenolith",
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^resource:[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
+              },
+              "kind": {
+                "type": "string",
+                "const": "wiki"
+              },
+              "name": {
+                "type": "string"
+              },
+              "server": {
+                "description": "The MCP server that writes to it: xenolith or the name the folder's marker (xenolith.json) gives",
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
+              },
+              "path": {
+                "type": "string"
+              },
+              "pageCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "inbox": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "app": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "title",
+                    "app"
+                  ],
+                  "additionalProperties": {}
+                }
+              },
+              "problem": {
+                "description": "Why XenoNet shows none of its pages, log or inbox: the folder follows a later version of Xenolith's format than XenoNet reads",
+                "type": "string"
+              },
+              "fx": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "fy": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "fz": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "pinned": {
+                "type": "boolean"
+              },
+              "actions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "enum": [
+                        "open-app",
+                        "preview",
+                        "stats",
+                        "handoff",
+                        "open-folder",
+                        "open-file",
+                        "open-vscode",
+                        "new-claude"
+                      ]
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "client": {
+                      "description": "The page handles it itself, rather than asking the server to open something",
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "label"
+                  ],
+                  "additionalProperties": {}
+                }
+              },
+              "sessionCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "activeCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "lastActivity": {
+                "anyOf": [
+                  {
+                    "description": "Epoch milliseconds",
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "lastSessionAt": {
+                "anyOf": [
+                  {
+                    "description": "Epoch milliseconds",
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "host": {
+                "description": "Null: this machine's map holds its own nodes (the page draws other machines' from their presence)",
+                "type": "string"
+              },
+              "stale": {
+                "description": "Its host isn't live, so it shows what was true when the host last was",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "name",
+              "path",
+              "pageCount",
+              "inbox",
+              "fx",
+              "fy",
+              "fz",
+              "pinned",
+              "actions",
+              "sessionCount",
+              "activeCount",
+              "lastActivity",
+              "lastSessionAt"
+            ],
+            "additionalProperties": {}
+          },
+          {
+            "description": "A context page: a page of the shared context",
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^wiki:"
+              },
+              "kind": {
+                "type": "string",
+                "const": "page"
+              },
+              "name": {
+                "description": "A front matter value: text, or a JSON list when it starts with [",
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "array",
+                    "items": {}
+                  }
+                ]
+              },
+              "slug": {
+                "type": "string"
+              },
+              "type": {
+                "description": "A front matter value: text, or a JSON list when it starts with [",
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "array",
+                    "items": {}
+                  }
+                ]
+              },
+              "summary": {
+                "description": "A front matter value: text, or a JSON list when it starts with [",
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "array",
+                    "items": {}
+                  }
+                ]
+              },
+              "tags": {
+                "type": "array",
+                "items": {}
+              },
+              "updated": {
+                "anyOf": [
+                  {
+                    "description": "Epoch milliseconds",
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "updatedBy": {
+                "anyOf": [
+                  {
+                    "description": "A front matter value: text, or a JSON list when it starts with [",
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "array",
+                        "items": {}
+                      }
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "path": {
+                "type": "string"
+              },
+              "writes": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "ts": {
+                      "description": "Epoch milliseconds",
+                      "type": "number"
+                    },
+                    "app": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "pages": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "ts",
+                    "app",
+                    "title",
+                    "pages"
+                  ],
+                  "additionalProperties": {}
+                },
+                "maxItems": 6
+              },
+              "aliases": {
+                "description": "Other names it goes by, from its aliases, in lowercase; left out when it has none",
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "space": {
+                "description": "The Xenolith space it's in, such as project:atlas, when that isn't this machine's own; its id is then wiki:<space>/<slug>",
+                "type": "string"
+              },
+              "fx": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "fy": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "fz": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "pinned": {
+                "type": "boolean"
+              },
+              "actions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "enum": [
+                        "open-app",
+                        "preview",
+                        "stats",
+                        "handoff",
+                        "open-folder",
+                        "open-file",
+                        "open-vscode",
+                        "new-claude"
+                      ]
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "client": {
+                      "description": "The page handles it itself, rather than asking the server to open something",
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "label"
+                  ],
+                  "additionalProperties": {}
+                }
+              },
+              "sessionCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "activeCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "lastActivity": {
+                "anyOf": [
+                  {
+                    "description": "Epoch milliseconds",
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "lastSessionAt": {
+                "anyOf": [
+                  {
+                    "description": "Epoch milliseconds",
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "host": {
+                "description": "Null: this machine's map holds its own nodes (the page draws other machines' from their presence)",
+                "type": "string"
+              },
+              "stale": {
+                "description": "Its host isn't live, so it shows what was true when the host last was",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "name",
+              "slug",
+              "type",
+              "summary",
+              "tags",
+              "updated",
+              "updatedBy",
+              "path",
+              "writes",
+              "fx",
+              "fy",
+              "fz",
+              "pinned",
+              "actions",
+              "sessionCount",
+              "activeCount",
+              "lastActivity",
+              "lastSessionAt"
+            ],
+            "additionalProperties": {}
+          },
+          {
+            "description": "A shared system sessions reach through MCP",
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^resource:"
+              },
+              "kind": {
+                "type": "string",
+                "const": "resource"
+              },
+              "name": {
+                "description": "What the shared system is called: the MCP server, or for a server whose id is a uuid the name it says it is, or \"Connector\" and the start of the id",
+                "type": "string"
+              },
+              "server": {
+                "description": "The MCP server's id, when name is something else",
+                "type": "string"
+              },
+              "nameSource": {
+                "description": "Where a name that isn't the server's id came from",
+                "type": "string",
+                "enum": [
+                  "declared",
+                  "instructions",
+                  "results"
+                ]
+              },
+              "fx": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "fy": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "fz": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "pinned": {
+                "type": "boolean"
+              },
+              "actions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "enum": [
+                        "open-app",
+                        "preview",
+                        "stats",
+                        "handoff",
+                        "open-folder",
+                        "open-file",
+                        "open-vscode",
+                        "new-claude"
+                      ]
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "client": {
+                      "description": "The page handles it itself, rather than asking the server to open something",
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "label"
+                  ],
+                  "additionalProperties": {}
+                }
+              },
+              "sessionCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "activeCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "lastActivity": {
+                "anyOf": [
+                  {
+                    "description": "Epoch milliseconds",
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "lastSessionAt": {
+                "anyOf": [
+                  {
+                    "description": "Epoch milliseconds",
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "host": {
+                "description": "Null: this machine's map holds its own nodes (the page draws other machines' from their presence)",
+                "type": "string"
+              },
+              "stale": {
+                "description": "Its host isn't live, so it shows what was true when the host last was",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "name",
+              "fx",
+              "fy",
+              "fz",
+              "pinned",
+              "actions",
+              "sessionCount",
+              "activeCount",
+              "lastActivity",
+              "lastSessionAt"
+            ],
+            "additionalProperties": {}
+          },
+          {
+            "description": "Another machine's XenoNet, at the center of its constellation (with hosts on)",
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^@[a-z][a-z0-9-]{1,31}:core$"
+              },
+              "kind": {
+                "type": "string",
+                "const": "host"
+              },
+              "host": {
+                "type": "string"
+              },
+              "name": {
+                "description": "Its id here",
+                "type": "string"
+              },
+              "path": {
+                "description": "Its projects folder, as it names it (~/Projects)",
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "calls": {
+                "description": "What it calls itself, when that isn't its id here",
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "state": {
+                "description": "connecting; live; stale (no word for 45 seconds); offline (the connection ended, and XenoNet tries again); error (it needs you)",
+                "type": "string",
+                "enum": [
+                  "connecting",
+                  "live",
+                  "stale",
+                  "offline",
+                  "error"
+                ]
+              },
+              "since": {
+                "description": "Epoch milliseconds",
+                "type": "number"
+              },
+              "lastHeard": {
+                "anyOf": [
+                  {
+                    "description": "Epoch milliseconds",
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "offsetMs": {
+                "description": "Its clock minus this one's, once known",
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "version": {
+                "description": "Its XenoNet",
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "platform": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "demo": {
+                "description": "It shows made-up data",
+                "anyOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "error": {
+                "description": "Why it isn't live, in words",
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "cached": {
+                "description": "What's shown is its last snapshot, kept from before this XenoNet started",
+                "type": "boolean"
+              },
+              "truncated": {
+                "description": "It sent more than the 5,000 nodes a host may have on the map, so its oldest sessions are left out",
+                "type": "boolean"
+              },
+              "stale": {
+                "type": "boolean"
+              },
+              "fx": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "fy": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "fz": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "pinned": {
+                "type": "boolean"
+              },
+              "actions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "enum": [
+                        "open-app",
+                        "preview",
+                        "stats",
+                        "handoff",
+                        "open-folder",
+                        "open-file",
+                        "open-vscode",
+                        "new-claude"
+                      ]
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "client": {
+                      "description": "The page handles it itself, rather than asking the server to open something",
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "label"
+                  ],
+                  "additionalProperties": {}
+                }
+              },
+              "sessionCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "activeCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "lastActivity": {
+                "anyOf": [
+                  {
+                    "description": "Epoch milliseconds",
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "lastSessionAt": {
+                "anyOf": [
+                  {
+                    "description": "Epoch milliseconds",
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "host",
+              "name",
+              "path",
+              "calls",
+              "state",
+              "since",
+              "lastHeard",
+              "offsetMs",
+              "version",
+              "platform",
+              "demo",
+              "error",
+              "cached",
+              "truncated",
+              "stale",
+              "fx",
+              "fy",
+              "fz",
+              "pinned",
+              "actions",
+              "sessionCount",
+              "activeCount",
+              "lastActivity",
+              "lastSessionAt"
+            ],
+            "additionalProperties": {}
+          }
+        ]
+      }
+    },
+    "links": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "contains",
+              "nested",
+              "satellite",
+              "native",
+              "zone",
+              "session",
+              "lineage",
+              "lineage-cross",
+              "wiki",
+              "page",
+              "resource",
+              "host"
+            ]
+          }
+        },
+        "required": [
+          "source",
+          "target",
+          "kind"
+        ],
+        "additionalProperties": {}
+      },
+      "description": "The tree, by node ids; lineage-cross ties a session to its parent in another place, host ties another machine's node to this one's core, wiki ties the shared context to the core, and page a context page to the shared context"
+    },
+    "relations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "a": {
+            "type": "string"
+          },
+          "b": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "wikilink",
+              "mentions",
+              "same-repo"
+            ]
+          }
+        },
+        "required": [
+          "a",
+          "b",
+          "kind"
+        ],
+        "additionalProperties": {}
+      },
+      "description": "Ties outside the tree: context pages that link to each other (wikilink), pages that mention a project (mentions), and checkouts of one repo on different machines (same-repo)"
+    },
+    "stats": {
+      "type": "object",
+      "properties": {
+        "wikiPages": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "description": "Context pages on the map"
+        },
+        "dirtyRepos": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "projects": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "groups": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "sessions": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "claude": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "codex": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "active": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "archived": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "wikiPages",
+        "dirtyRepos",
+        "projects",
+        "groups",
+        "sessions",
+        "claude",
+        "codex",
+        "active",
+        "archived"
+      ],
+      "additionalProperties": {}
+    },
+    "identities": {
+      "type": "array",
+      "items": {
+        "$ref": "https://xenonet.dev/schemas/identity/v1.json"
+      }
+    },
+    "hideIdentities": {
+      "type": "boolean",
+      "description": "Start with identities masked (XENONET_HIDE_IDENTITIES=1)"
+    },
+    "demo": {
+      "type": "boolean",
+      "description": "The demo's made-up map, whose sessions exist only in XenoNet"
+    },
+    "hosts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "connecting",
+              "live",
+              "stale",
+              "offline",
+              "error"
+            ]
+          },
+          "since": {
+            "description": "Epoch milliseconds",
+            "type": "number"
+          },
+          "lastHeard": {
+            "anyOf": [
+              {
+                "description": "Epoch milliseconds",
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "offsetMs": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "platform": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "demo": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cached": {
+            "type": "boolean"
+          },
+          "truncated": {
+            "type": "boolean"
+          },
+          "nodes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "sessions": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "id",
+          "state",
+          "since",
+          "lastHeard",
+          "offsetMs",
+          "version",
+          "platform",
+          "demo",
+          "error",
+          "cached",
+          "truncated",
+          "nodes",
+          "sessions"
+        ],
+        "additionalProperties": {}
+      },
+      "description": "The other machines on the map and how each is, with hosts on"
+    },
+    "self": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "This XenoNet's own host id, if it named itself, with hosts on"
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "description": "projects, codex, codex-projects, claude, live, wiki (the shared context), search, identities",
+            "type": "string"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "ms": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "count": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "error": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "ok"
+        ],
+        "additionalProperties": {}
+      },
+      "description": "Where the map came from, and how each source went this time"
+    }
+  },
+  "required": [
+    "generatedAt",
+    "nodes",
+    "links",
+    "relations",
+    "stats",
+    "identities",
+    "hideIdentities",
+    "sources"
+  ],
+  "additionalProperties": {}
+}

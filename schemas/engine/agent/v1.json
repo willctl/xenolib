@@ -1,0 +1,275 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://xenonet.dev/schemas/engine/agent/v1.json",
+  "$comment": "Written from crates/xenolib-model by cargo test -p xenolib-model. Change the type there, not this file.",
+  "title": "An agent",
+  "description": "A session at work, as the engine sees it. The brief form (id, title, app, project, branch) names an agent in messages and answers; the agents list and peers send the whole view; the console's snapshot sends the brief form with status, focus, claims, reachability and how many files it's editing.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "An agent: claude:<session id>, codex:<thread id> or grok:<session id>, or an actor, actor:<slug>; another machine's, by the agt_ its machine made"
+    },
+    "app": {
+      "type": "string",
+      "enum": [
+        "claude",
+        "codex",
+        "grok",
+        "actor"
+      ]
+    },
+    "title": {
+      "type": "string",
+      "maxLength": 90
+    },
+    "project": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "branch": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "projectId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The map node it lives in"
+    },
+    "projectKind": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "cwd": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "top": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Its working tree's top"
+    },
+    "repo": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Its repo's shared git folder, the same for every worktree"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "working",
+        "idle",
+        "ended"
+      ]
+    },
+    "ended": {
+      "type": "boolean"
+    },
+    "needsYou": {
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "question",
+            "permission"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "reader": {
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "experimental"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Read from its own records by an experimental reader (core/native), so no message reaches it"
+    },
+    "lastActive": {
+      "type": "number",
+      "description": "Epoch milliseconds"
+    },
+    "focus": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "What it says it's doing"
+    },
+    "editing": {
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "at": {
+                "description": "Epoch milliseconds",
+                "type": "number"
+              },
+              "observed": {
+                "description": "An actor's edit XenoNet inferred from what it observes; the actor didn't report it",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "path",
+              "at"
+            ],
+            "additionalProperties": {}
+          }
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      ],
+      "description": "Files it edited in the last half hour; the console's snapshot sends how many"
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "description": "A claim, as an agent's claims list it",
+        "type": "object",
+        "properties": {
+          "pattern": {
+            "description": "An absolute path, a folder (ending in /) or a glob",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "until": {
+            "description": "Epoch milliseconds",
+            "type": "number"
+          }
+        },
+        "required": [
+          "pattern",
+          "note",
+          "until"
+        ],
+        "additionalProperties": {}
+      }
+    },
+    "reachable": {
+      "type": "boolean",
+      "description": "In touch directly lately, so messages reach it"
+    },
+    "overlap": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "From peers: files you've both edited lately"
+    },
+    "delivery": {
+      "type": "string",
+      "description": "From send: when it will see the message"
+    },
+    "host": {
+      "type": "string",
+      "description": "In a XenoNet network, the machine an agent on another machine is on; its id is its agt_"
+    },
+    "seen": {
+      "anyOf": [
+        {
+          "type": "number",
+          "description": "Epoch milliseconds"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "For an agent on another host: when that host was last heard from"
+    },
+    "online": {
+      "type": "boolean",
+      "description": "For an agent on another host: whether its host's link is up; offline since seen when it isn't"
+    },
+    "projectKey": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "For an agent on another host: the project its folder is a checkout of (prj_…), which its checkouts on every machine share"
+    },
+    "waitsOnYou": {
+      "type": "boolean",
+      "description": "For an agent on another host: a question or a stuck state waits on the person"
+    },
+    "question": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "For an agent on another host, in the console's snapshot only: the text of what waits on the person, as its host's presence carries it; null when it shares titles only"
+    },
+    "lastMessage": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "For an agent on another host, in the console's snapshot only: what it said last, at most 280 characters"
+    },
+    "stuck": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      },
+      "description": "For an agent on another host, in the console's snapshot only: why it seems stuck"
+    }
+  },
+  "required": [
+    "id",
+    "app",
+    "title",
+    "project",
+    "branch"
+  ],
+  "additionalProperties": {}
+}

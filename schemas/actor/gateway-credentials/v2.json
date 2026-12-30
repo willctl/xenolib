@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://xenonet.dev/schemas/actor/gateway-credentials/v2.json",
+  "$comment": "Written from crates/xenolib-model by cargo test -p xenolib-model. Change the type there, not this file.",
+  "title": "An actor's gateway credentials",
+  "description": "The answer to making a gateway token in XenoNet's window: the actor's id and a token that works only at XenoNet's actor gateway, once.",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "type": "string",
+      "const": "actor/gateway-credentials/v2"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^actor:[a-z0-9][a-z0-9-]{0,31}$",
+      "description": "actor:<slug>; the person at the console is actor:you"
+    },
+    "token": {
+      "type": "string",
+      "description": "Shown once: a Biscuit minted at this machine and narrowed to the gateway, of which XenoNet keeps only its revocation id. It works only at XenoNet's actor gateway, as Authorization: Bearer",
+      "pattern": "^xenonet_gateway_[A-Za-z0-9_-]{64,16384}$"
+    },
+    "url": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The gateway's address, when XenoNet knows it: where the program sends its MCP requests"
+    }
+  },
+  "required": [
+    "schema",
+    "id",
+    "token"
+  ],
+  "additionalProperties": {}
+}

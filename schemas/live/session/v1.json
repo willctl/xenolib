@@ -1,0 +1,410 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://xenonet.dev/schemas/live/session/v1.json",
+  "$comment": "Written from crates/xenolib-model by cargo test -p xenolib-model. Change the type there, not this file.",
+  "title": "A live session",
+  "description": "One session as the tailer sees it: what it's doing, its tokens and context, its tools, files and subagents, and whether it needs you or seems stuck.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "app": {
+      "type": "string",
+      "enum": [
+        "claude",
+        "codex",
+        "grok"
+      ]
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "tool",
+        "thinking",
+        "idle"
+      ],
+      "description": "A tool call in flight, a turn under way, or neither"
+    },
+    "tokens": {
+      "type": "object",
+      "properties": {
+        "processed": {
+          "type": "number"
+        },
+        "output": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "processed",
+        "output"
+      ],
+      "description": "Over the last 24 hours of its transcript",
+      "additionalProperties": {}
+    },
+    "tokensToday": {
+      "type": "number"
+    },
+    "tpm": {
+      "type": "number",
+      "description": "Tokens in the last minute"
+    },
+    "context": {
+      "type": "object",
+      "properties": {
+        "used": {
+          "type": "number"
+        },
+        "window": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "used",
+        "window"
+      ],
+      "additionalProperties": {}
+    },
+    "forecast": {
+      "type": "object",
+      "properties": {
+        "pct": {
+          "type": "number",
+          "description": "How full the context is, 0 to 1"
+        },
+        "growthPerTurn": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "turnsLeft": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Turns until 90% full, at its usual growth"
+        }
+      },
+      "required": [
+        "pct",
+        "growthPerTurn",
+        "turnsLeft"
+      ],
+      "additionalProperties": {}
+    },
+    "model": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "turnStartedAt": {
+      "anyOf": [
+        {
+          "type": "number",
+          "description": "Epoch milliseconds"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "lastTool": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "category": {
+              "type": "string",
+              "enum": [
+                "mcp",
+                "shell",
+                "edit",
+                "read",
+                "web",
+                "agent",
+                "code",
+                "other"
+              ]
+            },
+            "detail": {
+              "type": "string"
+            },
+            "ts": {
+              "type": "number",
+              "description": "Epoch milliseconds"
+            }
+          },
+          "required": [
+            "name",
+            "category",
+            "detail",
+            "ts"
+          ],
+          "additionalProperties": {}
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "toolCounts": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991
+      },
+      "description": "Tool calls by category"
+    },
+    "subagents": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "startedAt": {
+            "description": "Epoch milliseconds",
+            "type": "number"
+          },
+          "lastAt": {
+            "description": "Epoch milliseconds",
+            "type": "number"
+          },
+          "tools": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "done": {
+            "type": "boolean"
+          },
+          "active": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "startedAt",
+          "lastAt",
+          "tools",
+          "done",
+          "active"
+        ],
+        "additionalProperties": {}
+      },
+      "maxItems": 12
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "ts": {
+            "description": "Epoch milliseconds",
+            "type": "number"
+          }
+        },
+        "required": [
+          "path",
+          "ts"
+        ],
+        "additionalProperties": {}
+      },
+      "description": "Files it touched in the last 20 minutes, newest first",
+      "maxItems": 10
+    },
+    "mcp": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "server": {
+            "type": "string"
+          },
+          "ts": {
+            "description": "Epoch milliseconds",
+            "type": "number"
+          }
+        },
+        "required": [
+          "server",
+          "ts"
+        ],
+        "additionalProperties": {}
+      }
+    },
+    "needsYou": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "permission",
+                "question",
+                "review"
+              ]
+            },
+            "text": {
+              "type": "string"
+            },
+            "since": {
+              "type": "number",
+              "description": "Epoch milliseconds"
+            },
+            "asOf": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "description": "Epoch milliseconds"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "From a host that isn't live: when it last was"
+            }
+          },
+          "required": [
+            "kind",
+            "text",
+            "since"
+          ],
+          "additionalProperties": {}
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Waiting on you; left out once you've seen it, and for archived and background sessions"
+    },
+    "stuck": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "reasons": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "reasons"
+          ],
+          "additionalProperties": {}
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "lastMessage": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "lastTurnEndAt": {
+      "anyOf": [
+        {
+          "type": "number",
+          "description": "Epoch milliseconds"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "interruptedAt": {
+      "anyOf": [
+        {
+          "type": "number",
+          "description": "Epoch milliseconds"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "When you stopped its last turn (a Claude interruption, or a Codex turn you aborted), until its next prompt: it waits on you, but isn't ready for review"
+    },
+    "lastEventAt": {
+      "type": "number",
+      "description": "Epoch milliseconds"
+    },
+    "permissionMode": {
+      "type": "string",
+      "description": "How it asks before it acts (default, acceptEdits, plan, bypassPermissions…), as its hooks last said"
+    },
+    "host": {
+      "type": "string",
+      "description": "The host it's from, for a session on another machine"
+    },
+    "stale": {
+      "type": "boolean",
+      "description": "Its host isn't live: it's shown idle, as of when the host last was"
+    }
+  },
+  "required": [
+    "id",
+    "app",
+    "status",
+    "tokens",
+    "tokensToday",
+    "tpm",
+    "context",
+    "forecast",
+    "model",
+    "turnStartedAt",
+    "lastTool",
+    "toolCounts",
+    "subagents",
+    "files",
+    "mcp",
+    "needsYou",
+    "stuck",
+    "lastMessage",
+    "lastTurnEndAt",
+    "lastEventAt"
+  ],
+  "additionalProperties": {}
+}

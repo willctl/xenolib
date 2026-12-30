@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://xenonet.dev/schemas/engine/claim/v1.json",
+  "$comment": "Written from crates/xenolib-model by cargo test -p xenolib-model. Change the type there, not this file.",
+  "title": "A claim",
+  "description": "A file, folder or glob an agent has said it's working on, until a time.",
+  "anyOf": [
+    {
+      "type": "object",
+      "properties": {
+        "pattern": {
+          "type": "string",
+          "description": "An absolute path, a folder (ending in /) or a glob"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "until": {
+          "type": "number",
+          "description": "Epoch milliseconds"
+        }
+      },
+      "required": [
+        "pattern",
+        "note",
+        "until"
+      ],
+      "description": "A claim, as an agent's claims list it",
+      "additionalProperties": {}
+    },
+    {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "agent": {
+          "type": "string",
+          "description": "An agent: claude:<session id>, codex:<thread id> or grok:<session id>, or an actor, actor:<slug>; another machine's, by the agt_ its machine made"
+        },
+        "pattern": {
+          "type": "string"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "created_at": {
+          "type": "number",
+          "description": "Epoch milliseconds"
+        },
+        "expires_at": {
+          "type": "number",
+          "description": "Epoch milliseconds"
+        }
+      },
+      "required": [
+        "id",
+        "agent",
+        "pattern",
+        "note",
+        "created_at",
+        "expires_at"
+      ],
+      "description": "As engine.sqlite keeps it",
+      "additionalProperties": {}
+    }
+  ]
+}

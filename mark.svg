@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" fill="none">
+  <title>XenoLib</title>
+  <rect width="96" height="96" rx="22" fill="#091017"/>
+  <path d="M13 60 48 77 83 60v8L48 85 13 68Z" fill="#437ca7"/>
+  <path d="M13 45 48 62 83 45v8L48 70 13 53Z" fill="#3bc4b7"/>
+  <path d="M13 30 48 11 83 30 48 48Zm0 0v8l35 17 35-17v-8L48 47Z" fill="#79f6c5"/>
+  <path d="m34 23 28 14m0-14L34 37" stroke="#091017" stroke-width="5"/>
+</svg>

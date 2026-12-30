@@ -1,0 +1,230 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://xenonet.dev/schemas/network/operator/v2.json",
+  "$comment": "Written from crates/xenolib-model by cargo test -p xenolib-model. Change the type there, not this file.",
+  "title": "An answer from another machine",
+  "description": "Allow or deny for a run's permission prompt, from another machine: an Allow with the person's presence there, a Deny from its window or an actor with the right.",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "type": "string",
+      "const": "network/operator/v2"
+    },
+    "answer": {
+      "type": "object",
+      "properties": {
+        "ask": {
+          "type": "string",
+          "description": "The prompt's id on the machine it waits on",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "session": {
+          "type": "string",
+          "description": "The session whose run asked it",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "decision": {
+          "type": "string",
+          "enum": [
+            "allow",
+            "deny"
+          ],
+          "description": "allow or deny"
+        }
+      },
+      "required": [
+        "ask",
+        "session",
+        "decision"
+      ],
+      "additionalProperties": {}
+    },
+    "authority": {
+      "type": "object",
+      "properties": {
+        "token": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "For an act by an actor: a token its machine minted for this act (xenonet_actor_ and a Biscuit, base64url)",
+          "minLength": 1,
+          "maxLength": 16384
+        },
+        "root": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "v": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "machine": {
+              "type": "string",
+              "description": "The machine, by its host id",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "root": {
+              "type": "object",
+              "properties": {
+                "alg": {
+                  "type": "string",
+                  "enum": [
+                    "ed25519",
+                    "p256"
+                  ]
+                },
+                "key": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]*$"
+                }
+              },
+              "required": [
+                "alg",
+                "key"
+              ],
+              "description": "The root's Ed25519 key",
+              "additionalProperties": {}
+            },
+            "from": {
+              "type": "number",
+              "description": "Epoch milliseconds"
+            },
+            "until": {
+              "type": "number",
+              "description": "Epoch milliseconds"
+            },
+            "sig": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]*$",
+              "description": "The machine signing key's signature over it"
+            }
+          },
+          "required": [
+            "v",
+            "machine",
+            "root",
+            "from",
+            "until",
+            "sig"
+          ],
+          "description": "The certificate of the token's root, which the receiver checks against the sending machine's signing key in the network's chain",
+          "additionalProperties": {}
+        },
+        "person": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "person": {
+              "type": "string",
+              "pattern": "^prs_[a-z2-7]{32}$",
+              "description": "A person's id: prs_ and 32 base32 characters"
+            },
+            "device": {
+              "type": "string",
+              "pattern": "^xns1_[a-z2-7]{32}$",
+              "description": "The device that signed, by its key's id"
+            },
+            "sig": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[A-Za-z0-9_-]*$",
+              "description": "The device's signature over the act's hash (xenolib-authz's act_hash), base64url; left out when the presence block stands for it"
+            }
+          },
+          "required": [
+            "person",
+            "device"
+          ],
+          "description": "For an act as the person: their device, and its signature over the act unless the presence block stands for it",
+          "additionalProperties": {}
+        },
+        "presence": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "device": {
+              "type": "string",
+              "pattern": "^xns1_[a-z2-7]{32}$",
+              "description": "A signing key's id: xns1_ and 32 base32 characters"
+            },
+            "what": {
+              "type": "string",
+              "enum": [
+                "answer",
+                "admit",
+                "widen",
+                "publish",
+                "revoke",
+                "pair",
+                "delegate",
+                "grant"
+              ],
+              "description": "What a presence block approves: an Allow (answer), admitting a machine, widening a network's settings, publishing a service, a revocation, pairing a device, a delegation, or issuing or widening an actor's grant"
+            },
+            "act": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]*$",
+              "description": "The SHA-256 of the act, base64url"
+            },
+            "nonce": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]*$"
+            },
+            "at": {
+              "type": "number",
+              "description": "Epoch milliseconds"
+            },
+            "sig": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]*$"
+            }
+          },
+          "required": [
+            "device",
+            "what",
+            "act",
+            "nonce",
+            "at",
+            "sig"
+          ],
+          "description": "For an act that needs the person there (an answer's Allow, an admit, a widening): a presence block for it",
+          "additionalProperties": {}
+        },
+        "personHead": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Za-z0-9_-]*$",
+          "description": "The head of the person's chain the sender held: a receiver with an older one asks for the rest"
+        }
+      },
+      "description": "For an Allow: the person, by their presence for it; for a Deny, the person, an actor's token, or nothing, when the sending window host relays its window's Deny",
+      "additionalProperties": {}
+    },
+    "at": {
+      "type": "number",
+      "description": "Epoch milliseconds"
+    }
+  },
+  "required": [
+    "schema",
+    "answer",
+    "authority",
+    "at"
+  ],
+  "additionalProperties": {}
+}

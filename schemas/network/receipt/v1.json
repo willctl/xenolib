@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://xenonet.dev/schemas/network/receipt/v1.json",
+  "$comment": "Written from crates/xenolib-model by cargo test -p xenolib-model. Change the type there, not this file.",
+  "title": "A receipt",
+  "description": "What happened to a message on the host it went to.",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "type": "string",
+      "const": "network/receipt/v1"
+    },
+    "mid": {
+      "type": "string",
+      "pattern": "^msg_[0-9a-f-]{36}$",
+      "description": "The message's id across the network (its envelope's mid)"
+    },
+    "agent": {
+      "type": "string",
+      "description": "The recipient, unqualified: xenonet:start for a start request",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "state": {
+      "type": "string",
+      "enum": [
+        "stored",
+        "delivered",
+        "seen",
+        "held",
+        "refused",
+        "started",
+        "ended"
+      ],
+      "description": "stored: the receiving engine has it (the sender may drop it from its outbox); held: it waits because the session bypasses permission checks. For a start request: started, refused, then ended"
+    },
+    "reason": {
+      "anyOf": [
+        {
+          "type": "string",
+          "maxLength": 280
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "at": {
+      "type": "number",
+      "description": "Epoch milliseconds"
+    },
+    "session": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "For started and ended: the new session's id (null for Codex until it names its thread)",
+      "maxLength": 200
+    },
+    "pid": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991,
+      "description": "For started: its process"
+    },
+    "folder": {
+      "type": "string",
+      "description": "For started: its folder, with the home folder as ~",
+      "maxLength": 1000
+    },
+    "app": {
+      "type": "string",
+      "enum": [
+        "claude",
+        "codex",
+        "grok"
+      ]
+    },
+    "exit": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991,
+      "description": "For ended: its exit code, null when it was stopped"
+    },
+    "minutes": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991,
+      "description": "For ended: how long it ran"
+    },
+    "signIn": {
+      "type": "boolean",
+      "description": "For ended: Claude Code there needs a sign-in for XenoNet's runs"
+    }
+  },
+  "required": [
+    "schema",
+    "mid",
+    "agent",
+    "state",
+    "reason",
+    "at"
+  ],
+  "additionalProperties": {}
+}
