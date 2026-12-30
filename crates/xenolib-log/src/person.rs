@@ -1,4 +1,4 @@
-//! A person's chain (docs/design/direction.md, "Domain model"): their root
+//! A person's chain: their root
 //! key, the device keys it or their devices pair, and what they revoke
 //! (`xenonet-person/1`). A receiver maps a device's signature to a person
 //! through its own copy of this chain, so a device that was removed or
@@ -24,7 +24,7 @@
 //! replaces that one, and it widens unless every field is within the old
 //! one's. Widening asks for the person there; narrowing and ending
 //! (`undelegate`) can't let anyone do more, so they don't. The set is
-//! named as devices, not machines, so the intents phase 4 adds (made on
+//! named as devices, not machines, so intents (made on
 //! one device, worked on the others) take the same grant.
 //!
 //! Signers are keys, by their `xns1_` id: the root's, or a device's. A
@@ -270,7 +270,7 @@ pub enum Op {
         root: VerifyingKey,
         /// What their projects' ids are made under.
         salt: [u8; SALT_BYTES],
-        /// A test run's identity (docs/design/test-identity.md): in entry 0,
+        /// A test run's identity: in entry 0,
         /// so it's part of the id and nobody can add or take it off.
         throwaway: bool,
     },

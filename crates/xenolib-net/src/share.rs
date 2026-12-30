@@ -1,11 +1,10 @@
-//! What each network sees of this machine (phase 5, revision 8): a network's
+//! What each network sees of this machine: a network's
 //! presence carries only the sessions in confirmed checkouts of the
 //! projects the person shares into that network.
 //!
 //! The first network a person founds or joins on a machine shares all of
-//! it, as the one network did before. Every network after that starts with
-//! none: the person shares projects into it from the window (phase 5's
-//! commit 13). Each gets its row when it is adopted, and a network with no
+//! it. Every network after that starts with
+//! none: the person shares projects into it from the window. Each gets its row when it is adopted, and a network with no
 //! row is shown nothing. What comes in is held to the same sharing (the
 //! authz crate's `Ground::sees`). Sessions carry no network of their own, so the project a
 //! session's folder is a confirmed checkout of (presence's `projectKey`,

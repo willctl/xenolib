@@ -1,5 +1,5 @@
 //! Windows: the machine signing key in the TPM, through NCrypt's Microsoft
-//! Platform Crypto Provider (docs/design/direction.md, "The machine key").
+//! Platform Crypto Provider.
 //!
 //! The key is a P-256 key the TPM makes and keeps, persisted by name in the
 //! key store of the account XenoNet runs as (no machine-store flag), with

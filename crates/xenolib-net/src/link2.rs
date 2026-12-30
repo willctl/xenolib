@@ -1,4 +1,4 @@
-//! `xenonet/link/2` (phase 5's transport, docs/design/network.md): members'
+//! `xenonet/link/2`: members'
 //! feeds, messages and presence, machine to machine, on one connection per
 //! peer that every network both machines are in shares (`dial::Mesh` keeps
 //! it one, and keeps the one the lower endpoint id dialled when both dial).

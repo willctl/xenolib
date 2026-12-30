@@ -1,4 +1,4 @@
-//! The `Dial` over iroh (docs/design/network.md; phase 5's transport): QUIC
+//! The `Dial` over iroh: QUIC
 //! with hole punching, one endpoint per machine, whose endpoint id is
 //! host.key's Ed25519 key.
 //!

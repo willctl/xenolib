@@ -38,6 +38,8 @@ windows-sys = { workspace = true, features = ["Win32_Foundation", "Win32_Securit
 # private_file (xenolib-id, so Xenolith's hook and tray) turns them off and
 # so takes no tokio, reqwest or rustls.
 [features]
+# Source checks shared by the consuming workspaces in dev-dependencies only.
+testing = []
 default = ["fetch", "process"]
 # fetch() over HTTPS (net.rs).
 fetch = ["dep:reqwest", "dep:rustls"]

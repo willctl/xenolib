@@ -1,6 +1,6 @@
 //! Retention and compaction: what a compact entry keeps and drops, how a
 //! receiver behind it catches up from the author's `Compacted` answer, and
-//! the phase 5 gates (revision 15): the live set is kept under random
+//! how the live set is kept under random
 //! deliveries, cancel-then-compact stops a run, a held claim behind a gap
 //! doesn't come back, and a fork in a compacted range is still detected.
 //! The same rules are modelled in formal/delivery.qnt.

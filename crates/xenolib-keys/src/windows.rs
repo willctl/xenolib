@@ -1,5 +1,4 @@
-//! Windows Hello as the person's presence check (docs/design/direction.md,
-//! "Open questions for Will", question 1). Windows Hello always lets a PIN
+//! Windows Hello as the person's presence check. Windows Hello always lets a PIN
 //! stand in for a face or a finger, and an agent that can type could enter
 //! a PIN, so a device that checks this way is weaker, like Linux's polkit
 //! or passphrase, and its entry in the person's chain says so. Will

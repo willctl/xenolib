@@ -1,4 +1,4 @@
-//! Presence on link/2 (docs/design/network.md, the transport): which
+//! Presence on link/2 (XenoNet's network reference, the transport): which
 //! agents a machine has, and where the person is, pushed to the members it
 //! is connected to, only when it changes.
 //!
@@ -357,7 +357,7 @@ mod tests {
         assert_eq!(keep(&members[..10], me).len(), 9, "all of them, below fifty");
     }
 
-    /// The bench (phase 5's commit 12): 50 machines, 1,000 agents on this
+    /// The bench: 50 machines, 1,000 agents on this
     /// one, one idle minute and one change-heavy minute, in the bytes of
     /// the live envelopes this machine sends its 49 peers. The engine
     /// says what its presence is every 2 s; QUIC's keep-alives (a PING

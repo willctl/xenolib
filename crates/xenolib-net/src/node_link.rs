@@ -508,7 +508,7 @@ impl Shared {
         let mut addrs: Vec<String> = t.dial.direct_addrs().into_iter().filter(|a| a.port() != 0).map(|a| a.to_string()).collect();
         addrs.dedup();
         addrs.truncate(xenolib_log::address::MAX_ADDRS);
-        // The home relay only when the network lists it (revision 9).
+        // The home relay only when the network lists it.
         let relay = t.dial.home_relay(&relays);
         {
             let had = t.record.locked();

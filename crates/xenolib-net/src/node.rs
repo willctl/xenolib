@@ -1,4 +1,4 @@
-//! This machine in one network (docs/design/network.md, sections 3, 4 and
+//! This machine in one network (XenoNet's network reference, sections 3, 4 and
 //! 9): its key, its copy of the network's chain, and what it sends and
 //! takes on link/2 (`node_link.rs`), machine to machine. It's what the
 //! engine sees through `xenolib_model::ops::Net`, and it calls the
@@ -289,7 +289,7 @@ const RESEND: usize = 500;
 pub const MAX_PROPOSALS: usize = 16;
 
 /// How long after its chain was last synced with a member a network still
-/// counts as in contact (question 3, revision 21).
+/// counts as in contact.
 pub const IN_CONTACT_MS: i64 = 10 * 60 * 1000;
 
 /// Where a writer stands, as `Persist` keeps it.
@@ -891,7 +891,7 @@ impl Shared {
             return Err(format!("a feed entry from {from} whose author ({}) isn't a member of the network was refused", e.author));
         };
         // An entry comes from its author's own machine until the transport
-        // fetches feeds from any member that holds them (phase 5).
+        // fetches feeds from any member that holds them.
         if host != from {
             return Err(format!("{from} sent an entry of {host}'s feed, which was refused: entries come from their authors"));
         }

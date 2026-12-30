@@ -1,5 +1,4 @@
-//! A space's chain (`xenolith-space/1`; docs/design/direction.md,
-//! "Xenolith"): who may read, append to, write and curate one layer of
+//! A space's chain (`xenolith-space/1`): who may read, append to, write and curate one layer of
 //! shared context, and which entity it is about. A space has one owner
 //! (a person, or, standalone, a key) and exactly one curator at a time,
 //! the context key of the Xenolith that files its notes into pages.

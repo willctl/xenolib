@@ -1,4 +1,4 @@
-//! Services through the network (docs/design/network.md, "Services through
+//! Services through the network (XenoNet's network reference, "Services through
 //! the network"): a host's owner publishes a local HTTP service by name,
 //! and any program on another host in the network reaches it through its
 //! own XenoNet's local API, at `/api/svc/<host>/<name>/<path>`. XenoNet

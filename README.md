@@ -45,11 +45,6 @@ cargo doc --workspace --no-deps --locked
 ```
 
 The [known answers](test/fixtures) cover IDs, signed feeds and messages.
-The model tests compare the types with the checked-in schemas and the price
-tables with provider snapshots in `integrations/`. Review changes to those
-files alongside the corresponding XenoNet tests. Protocol names such as
+The model tests check the generated schemas and pricing rules. XenoNet tests
+the price table against its provider contracts. Protocol names such as
 `xenonet-net/2` are part of the signed data.
-
-Earlier history and the design references in the source live in
-[XenoNet](https://github.com/willctl/xenonet/tree/07242657f4d104361089b70d3610b86949c68cc4/docs/design).
-[MIT license](LICENSE)

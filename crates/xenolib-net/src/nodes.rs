@@ -1,4 +1,4 @@
-//! This machine in every network it is in (phase 5, commit 13): one node
+//! This machine in every network it is in: one node
 //! per network (`node::Node`), each with its own chain, roster, feed
 //! writer, settings and services, and what they share
 //! (`node::Common`): the person here, one link/2 endpoint with one
@@ -15,7 +15,7 @@
 //!   network its project is shared into; a body for a host goes to the
 //!   network that host is in, and is refused when the host id names
 //!   different machines in two networks; anything else goes to the first.
-//! - The endpoint's relays are the ones every network lists (revision 9),
+//! - The endpoint's relays are the ones every network lists,
 //!   so no network's members route through an operator another network
 //!   chose; with none such, the person picks: the relays this machine
 //!   adds of its own (`own_relays`) are for its own dials and its home,
@@ -37,7 +37,7 @@ use xenolib_os::sync::{Locked, ReadWrite};
 /// The relays a machine whose networks list `lists` makes its home: the
 /// ones every network lists, in the first list's order. A relay only some
 /// networks list would carry the others' members' traffic through an
-/// operator they didn't name, so it isn't taken (revision 9).
+/// operator they didn't name, so it isn't taken.
 pub fn home(lists: &[Vec<String>]) -> Vec<String> {
     let Some((first, rest)) = lists.split_first() else { return Vec::new() };
     let mut out: Vec<String> = first.iter().filter(|u| rest.iter().all(|l| l.contains(u))).cloned().collect();

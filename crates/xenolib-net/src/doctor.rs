@@ -1,4 +1,4 @@
-//! What the doctor says about the network (docs/design/network.md, "The
+//! What the doctor says about the network (XenoNet's network reference, "The
 //! wire"), from what this machine keeps of it alone: the network, its
 //! chain and key, being removed, how it reaches each member on link/2
 //! (online, by a direct path or a relay), the members' clocks, what a

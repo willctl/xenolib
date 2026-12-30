@@ -1,5 +1,4 @@
-//! Who may do what, decided where an act arrives (docs/design/direction.md,
-//! "Authorization"). Every incoming act goes through one function,
+//! Who may do what, decided where an act arrives. Every incoming act goes through one function,
 //! [`decide`], which judges a closed [`Request`] on the facts the receiver
 //! holds itself ([`Ground`]), a Biscuit [`Token`] when the sender is an
 //! actor (a bot or a cloud assistant too), and a [`VerifiedPresence`] when

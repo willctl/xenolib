@@ -213,7 +213,7 @@ fn a_tokens_ids_are_read_from_its_text_without_verifying_it() {
 }
 
 // An actor's claims are checked against its grant's projects, which the
-// receiver keeps (phase 4's grant_projects): a project its grant doesn't
+// receiver keeps (grant_projects): a project its grant doesn't
 // name, or a grant naming none, is refused.
 #[test]
 fn an_actor_claims_only_in_the_projects_its_grant_names() {

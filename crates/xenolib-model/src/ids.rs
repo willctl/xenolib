@@ -1,4 +1,4 @@
-//! Ids, as docs/design/contracts.md fixes them: typed, so a host, an app,
+//! Ids, as XenoNet's contracts reference fixes them: typed, so a host, an app,
 //! an agent, an actor and a repo can't be mixed up, and so a schema can
 //! say which it takes.
 //!
@@ -500,7 +500,7 @@ text_serde!(SchemaId, "^[a-z0-9][a-z0-9-]*(/[a-z0-9][a-z0-9-]*)*/v[1-9][0-9]*$")
 
 // ---------- stored ids ----------
 //
-// The ids the store keeps (docs/design/direction.md, "Domain model"): each
+// The ids the store keeps: each
 // a prefix and the base32 of 20 bytes, as a person's `prs_` is.
 //
 // - A project is `prj_`: the HMAC-SHA256 of its normalized git remote

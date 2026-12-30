@@ -1,5 +1,5 @@
 //! `forward(alpn)`: an actor's own protocol carried over this machine's
-//! endpoint (phase 6, revision 17). An actor whose grant names
+//! endpoint. An actor whose grant names
 //! `forward(<alpn>)` (xenolib-authz's `Token::forward`) may have XenoNet
 //! take its connections on that one ALPN from the members of this
 //! machine's networks, and dial them for it: Xenolith's sync/2 in shared
@@ -50,7 +50,7 @@
 //!   networks both are in, by this machine's chains, and the connection's
 //!   keying material under `EXPORTER` (both ends derive the same bytes),
 //!   so what the actor signs is bound to the QUIC connection XenoNet
-//!   terminates and can't be spliced onto another (phase 6, revision 16d).
+//!   terminates and can't be spliced onto another.
 //! - `collect {alpn, key}`: an actor without a grant (or with one near
 //!   its end) asks for one for its context key (`key`, the public key).
 //!   XenoNet answers `challenge {nonce}`, the actor `proof {sig}`: the
@@ -69,7 +69,7 @@
 //!   persons' that own them, its token roots' certificates), as the
 //!   composition root gives them (`Forwards::set_chains`). The actor
 //!   verifies them from genesis itself: XenoNet's word counts only for a
-//!   connection's remote endpoint id (revision 22).
+//!   connection's remote endpoint id.
 //! - `take {session, stream}`: one stream, by the number `stream` or
 //!   `opened` gave it, answered `taken` and then its bytes, as they are,
 //!   both ways (one way for a uni stream).

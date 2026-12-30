@@ -1,5 +1,4 @@
-//! The roots this machine mints tokens with (docs/design/direction.md,
-//! "Authorization"). Biscuit signs only with a key in memory, and the
+//! The roots this machine mints tokens with. Biscuit signs only with a key in memory, and the
 //! machine's signing key may be one that never leaves a secure element, so
 //! a root is made in memory the first time this service start mints for a
 //! machine id, and the machine's signing key certifies it for a year. The

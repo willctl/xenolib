@@ -1,5 +1,5 @@
 //! Each machine's load (CPU, GPU, memory and what the parts are) for the
-//! window hosts' Machines panel (docs/design/network.md, section 7): a
+//! window hosts' Machines panel (XenoNet's network reference, section 7): a
 //! live envelope of kind `load` on link/2, every few seconds, to each
 //! connected window host of a network that shares it ("Share load with
 //! the network"). Never kept, never passed on, never to a machine that

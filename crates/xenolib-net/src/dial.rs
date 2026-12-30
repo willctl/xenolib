@@ -1,4 +1,4 @@
-//! Connections between machines (phase 5's transport, docs/design/network.md):
+//! Connections between machines:
 //! the `Dial` a transport implements, and the `Mesh` every connection goes
 //! through on its way in or out.
 //!

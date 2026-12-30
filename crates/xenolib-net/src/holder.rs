@@ -1,5 +1,5 @@
 //! Fetching a feed's missing entries from any member that holds them
-//! (docs/design/network.md, the transport), on link/2.
+//! (XenoNet's network reference, the transport), on link/2.
 //!
 //! Every member applies the kept entries of the others' feeds, so every
 //! member holds them, and a receiver with a gap in one author's feed can

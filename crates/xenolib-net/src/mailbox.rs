@@ -1,4 +1,4 @@
-//! Mailboxes (docs/design/network.md, the transport): member machines a
+//! Mailboxes (XenoNet's network reference, the transport): member machines a
 //! network lists that keep sealed envelopes for members that are away,
 //! and hand them over when those members connect.
 //!

@@ -1,5 +1,5 @@
 //! Who may hold a connection to this machine, and on which protocol
-//! (docs/design/network.md; phase 5's admission). A peer is its endpoint
+//! (XenoNet networking). A peer is its endpoint
 //! id, the Ed25519 public key of its host.key. It is admitted on
 //! `xenonet/link/2` and `xenonet/svc/2` while it is a member of at least
 //! one network this machine holds the chain of, and the networks it shares

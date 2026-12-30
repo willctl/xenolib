@@ -1,4 +1,4 @@
-//! Who signed what (docs/design/authorization.md): the keys XenoNet signs
+//! Who signed what (XenoNet's authorization reference): the keys XenoNet signs
 //! with, what each signature is for, where a key is kept, and the presence
 //! block that proves a person was at a device when it signed. Nothing here
 //! knows about networks, frames or chains, so another project can take it

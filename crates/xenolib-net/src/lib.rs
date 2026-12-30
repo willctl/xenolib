@@ -1,4 +1,4 @@
-//! The network across machines (docs/design/network.md): this machine in
+//! The network across machines (XenoNet's network reference): this machine in
 //! every network it's in, machine to machine over iroh, with no gateway.
 //!
 //! - `keys`: a host's two keys, Ed25519 to sign and X25519 to be sealed

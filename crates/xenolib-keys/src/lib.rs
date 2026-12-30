@@ -1,5 +1,4 @@
-//! Where this machine's keys live, and how it asks the person
-//! (docs/design/direction.md, "Authorization" and "The machine key"). Only
+//! Where this machine's keys live, and how it asks the person. Only
 //! the composition root uses this crate: everything else sees a
 //! `xenolib_id::sign::Signer` and a `xenolib_id::presence::UserCheck`.
 //!

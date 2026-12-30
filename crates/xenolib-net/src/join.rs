@@ -1,4 +1,4 @@
-//! Joining a network over `xenonet/join/2` (docs/design/network.md; phase
+//! Joining a network over `xenonet/join/2` (XenoNet's network reference; phase
 //! 5's join): an invite, a code told apart from it, and proofs both ways.
 //!
 //! **The invite** (`xni2_…`) is not secret: it gets pasted into chats. It

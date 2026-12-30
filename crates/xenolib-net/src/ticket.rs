@@ -1,4 +1,4 @@
-//! Tickets (docs/design/network.md, section 4): the one-time code an
+//! Tickets (XenoNet's network reference, section 4): the one-time code an
 //! invite's join proves, which the person gives the new machine apart from
 //! the invite.
 //!

@@ -74,3 +74,16 @@ pub fn random_uuid() -> String {
     let h = xenolib_text::utf16::hex(&b);
     format!("{}-{}-{}-{}-{}", &h[0..8], &h[8..12], &h[12..16], &h[16..20], &h[20..32])
 }
+
+#[cfg(any(test, feature = "testing"))]
+pub mod testing;
+
+#[cfg(test)]
+mod source_tests {
+    #[test]
+    fn library_commands_hide_background_windows() {
+        let crates = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
+        let bare = super::testing::visible_commands(crates, &[("xenolib-os/src/tree.rs", "\"/bin/ps\"")]).unwrap();
+        assert!(bare.is_empty(), "background commands need no_window: {bare:?}");
+    }
+}

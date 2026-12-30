@@ -1,5 +1,5 @@
 //! When a machine compacts its own feed in a network
-//! (docs/design/network.md, "Retention and compaction"): after
+//! (XenoNet's network reference, "Retention and compaction"): after
 //! `AFTER` kept entries since its last compact entry, and on a look every
 //! `EVERY_MS` for entries that aged out, whenever the compaction would
 //! drop something. What stays live is the kinds' retention

@@ -1,4 +1,4 @@
-//! A compacted range in parts (docs/design/network.md, compaction): an
+//! A compacted range in parts (XenoNet's network reference, compaction): an
 //! author's answer to a member far behind holds the header of every entry
 //! compacted, which past a few thousand is more than one record takes. It
 //! goes as several `compacted` records in a row, each with its slice of the

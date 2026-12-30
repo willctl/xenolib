@@ -1,4 +1,4 @@
-//! The roster (docs/design/network.md, section 3): the signed chain of a
+//! The roster (XenoNet's network reference, section 3): the signed chain of a
 //! network's hosts and their keys (`network/roster-entry/v2`), and who may
 //! sign what. It is `xenolib-log`'s chain under the network's policy
 //! (`xenolib_log::network`, where the table of rules is); this module names

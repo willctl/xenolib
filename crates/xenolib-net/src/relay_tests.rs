@@ -299,7 +299,7 @@ async fn two_machines_with_no_direct_path_link_through_a_relay_with_your_own_ca(
 }
 
 // A relay set to take only sign-ins made to its own address
-// (docs/guide/own-relay.md): the machines link through it at that address,
+// (XenoNet's own-relay reference): the machines link through it at that address,
 // and are turned away where the network lists another for it.
 #[tokio::test]
 async fn a_relay_that_takes_only_sign_ins_to_its_own_address_carries_a_link() {

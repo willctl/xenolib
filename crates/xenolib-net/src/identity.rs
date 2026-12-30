@@ -1,4 +1,4 @@
-//! The person on this machine (docs/design/direction.md, "Authorization"):
+//! The person on this machine:
 //! their chain, the other people's chains this machine holds to check a
 //! network's chain, and the presence blocks it has taken, so a block
 //! counts once across restarts, all kept through `Persist`; and in
@@ -59,7 +59,7 @@ fn no_person() -> NetError {
 
 /// Refused because the chain is of the other kind than this machine: a
 /// test run's person on a machine with a real vault, or the reverse. An
-/// accident guard (docs/design/test-identity.md): it keeps the person from
+/// accident guard (XenoNet's test-identity reference): it keeps the person from
 /// joining a test network by mistake.
 fn mixed_kind(own: bool) -> NetError {
     let (this, other) = if own { ("a test run's", "a real person's") } else { ("a real person's", "a test run's") };

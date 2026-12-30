@@ -1,4 +1,4 @@
-//! Signed hash chains (docs/design/direction.md, "Domain model"): a
+//! Signed hash chains: a
 //! group's history as entries, each naming the one before it by hash and
 //! signed by whoever had the right to add it. Every holder checks the
 //! chain whole and takes only entries that extend its own head, so a relay

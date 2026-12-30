@@ -1,4 +1,4 @@
-//! Sealing for one machine (docs/design/network.md, section 3): what an
+//! Sealing for one machine (XenoNet's network reference, section 3): what an
 //! envelope's entry, and an act's authority beside it, are sealed with.
 //!
 //! An ephemeral X25519 key agrees a secret with the recipient's transport

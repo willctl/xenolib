@@ -1,4 +1,4 @@
-//! A host's networks (docs/design/network.md, "The wire"): each network
+//! A host's networks (XenoNet's network reference, "The wire"): each network
 //! and this host's id in it (`NetFile`), the roster, how this machine
 //! stands in it, which the doctor reads, and the services this host
 //! published, all kept through `Persist`; and the files in

@@ -1,6 +1,5 @@
 //! The machine signing key in a secure element that keeps keys by name
-//! (the TPM on Windows), and the rule for when a file key stands in
-//! (docs/design/direction.md, "The machine key"; phase 6, revision 32).
+//! (the TPM on Windows), and the rule for when a file key stands in.
 //!
 //! The machine's identity rests on this key, and there is no rekey, so a
 //! key that can't be had is never quietly replaced by a new one:

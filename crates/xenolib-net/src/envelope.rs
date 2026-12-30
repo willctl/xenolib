@@ -1,4 +1,4 @@
-//! The envelope (`xenonet-net/2`, docs/design/network.md, section 3):
+//! The envelope (`xenonet-net/2`, XenoNet's network reference, section 3):
 //! what carries one feed entry, or one live presence delta,
 //! between two machines, directly or through a mailbox or a holder that
 //! keeps it for a member that is away.

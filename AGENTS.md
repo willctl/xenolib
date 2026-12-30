@@ -8,5 +8,5 @@
   of Git. Check the staged diff and commit only your own changes.
 - Use Conventional Commits with a plain subject and a body explaining why.
   Use Will's established author and committer identity. Omit trailers.
-- When updating both consumers, pin them to the same full Git revision and
-  check each application's lockfile, tests and documentation.
+- Keep crate tests and known answers here. Test application behavior in the
+  app that owns it. Update both consumers to the same full Git revision.

@@ -2,7 +2,7 @@
 //! a harness, a desktop app, a provider's API, a protocol, a tool or a
 //! library, the versions it was verified with, and the files that depend on
 //! each part of it. One file each, `integrations/<id>/integration.json`,
-//! which `scripts/integrations.mjs` reads (docs/guide/integration-upkeep.md).
+//! which `scripts/integrations.mjs` reads (XenoNet's integration-upkeep reference).
 
 use crate::schema::{Document, Nullable};
 use schemars::JsonSchema;

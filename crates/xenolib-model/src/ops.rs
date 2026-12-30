@@ -1,11 +1,10 @@
 //! The coordination operations: what one XenoNet tells another, and what
-//! an agent or actor asks of the engine (docs/design/direction.md, "Domain
-//! model"). An operation's body is one of the network documents
+//! an agent or actor asks of the engine. An operation's body is one of the network documents
 //! (`crate::network`); its kind says which, and whether it's kept for a
 //! host that's away.
 //!
 //! It's also the seam between the engine and the network
-//! (docs/design/network.md, section 6): the bodies the engine sends and
+//! (XenoNet's network reference, section 6): the bodies the engine sends and
 //! receives (`Outgoing`, `Incoming`), this machine and the other hosts as
 //! the link sees them (`Me`, `Host`, `Reach`), and the traits each side
 //! implements (`Net`, the network as the engine sees it, which xenolib-net

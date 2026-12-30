@@ -1,5 +1,4 @@
-//! A network's chain, the roster (docs/design/network.md, section 3;
-//! docs/design/direction.md, "Domain model"): the signed chain of a
+//! A network's chain, the roster (XenoNet's network reference, section 3): the signed chain of a
 //! network's machines, their keys and their settings
 //! (`network/roster-entry/v2`). Every machine keeps the chain and checks it
 //! whole, and accepts only entries that extend its own head, so a gateway

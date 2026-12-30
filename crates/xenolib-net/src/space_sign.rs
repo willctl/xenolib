@@ -1,5 +1,4 @@
-//! The person's device signing a space entry a curator drafted (phase 6,
-//! revisions 7 and 21): Xenolith's `spaces draft`, signed at XenoNet's
+//! The person's device signing a space entry a curator drafted: Xenolith's `spaces draft`, signed at XenoNet's
 //! window. The window asks for one act (`Asked`); the curator's draft
 //! comes back from another program, so it's untrusted: it's read back as
 //! an entry, and signed only when it does exactly that act to that space,
