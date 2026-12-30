@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 264" width="1200" height="264" role="img" aria-labelledby="title desc">
+  <title id="title">XenoLib</title>
+  <desc id="desc">Shared Rust crates</desc>
+  <defs>
+    <radialGradient id="light" cx="76%" cy="51%" r="49%">
+      <stop stop-color="#123b56"/><stop offset="1" stop-color="#091018"/>
+    </radialGradient>
+    <linearGradient id="fade">
+      <stop stop-color="#091018"/><stop offset=".32" stop-color="#091018"/>
+      <stop offset=".59" stop-color="#091018" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.05" fill="#9ce7f5" opacity=".18"/>
+    </pattern>
+    <clipPath id="frame"><rect width="1200" height="264" rx="18"/></clipPath>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="1200" height="264" fill="url(#light)"/>
+    <rect width="1200" height="264" fill="url(#dots)"/>
+    <g stroke="#84c7ef" stroke-width="1.2" opacity=".34" fill="none">
+      <path d="m475 180 564 -282 M509 290 1133 -22 M737 294 1221 52 M974 302 1222 178 M560 -6 1163 295 M571 102 960 296 M800 -45 1214 162 M1040 -10 1210 75"/>
+      <path d="m568 142 324 -162 323 162 -323 162Z"/>
+    </g>
+    <g fill="none" stroke-width="2">
+      <path stroke="#498dc4" d="M619 96 825 199M963 196 1146 104 1220 141"/>
+      <path stroke="#4bdac2" d="m646 216 144 -72 102 51 214 -107"/>
+      <path stroke="#a5ffe0" d="M752 -4 893 66 1019 3M981 117 1123 188 1207 146"/>
+    </g>
+    <circle cx="619" cy="96" r="12" fill="#7fc8ff" opacity=".1"/><circle cx="619" cy="96" r="4" fill="#7fc8ff"/>
+    <circle cx="646" cy="216" r="12" fill="#50ebce" opacity=".1"/><circle cx="646" cy="216" r="4" fill="#50ebce"/>
+    <circle cx="1146" cy="104" r="12" fill="#72aeef" opacity=".1"/><circle cx="1146" cy="104" r="4" fill="#72aeef"/>
+    <circle cx="1123" cy="188" r="12" fill="#abffda" opacity=".1"/><circle cx="1123" cy="188" r="4" fill="#abffda"/>
+    <circle cx="1106" cy="88" r="12" fill="#7ff4db" opacity=".1"/><circle cx="1106" cy="88" r="4" fill="#7ff4db"/>
+    <circle cx="1019" cy="3" r="12" fill="#7fefeb" opacity=".1"/><circle cx="1019" cy="3" r="4" fill="#7fefeb"/>
+    <g transform="translate(893 180)" stroke="#0c1b29" stroke-width="3" stroke-linejoin="round">
+      <path fill="#356eb8" d="M-120 0v19L0 79V60Z"/>
+      <path fill="#264273" d="M120 0v19L0 79V60Z"/>
+      <path fill="#4d95e7" d="M0 -60 120 0 0 60 -120 0Z"/>
+    </g>
+    <g transform="translate(893 132)" stroke="#0c1b29" stroke-width="3" stroke-linejoin="round">
+      <path fill="#258993" d="M-120 0v19L0 79V60Z"/>
+      <path fill="#20536a" d="M120 0v19L0 79V60Z"/>
+      <path fill="#34c6be" d="M0 -60 120 0 0 60 -120 0Z"/>
+    </g>
+    <g transform="translate(893 84)" stroke="#0c1b29" stroke-width="3" stroke-linejoin="round">
+      <path fill="#3cc899" d="M-120 0v19L0 79V60Z"/>
+      <path fill="#208578" d="M120 0v19L0 79V60Z"/>
+      <path fill="#83f8c8" d="M0 -60 120 0 0 60 -120 0Z"/>
+    </g>
+    <path stroke="#0b3132" stroke-width="12" fill="none" d="m848 62 90 44m0 -44 -90 44"/>
+    <rect width="1200" height="264" fill="url(#fade)"/>
+    <g font-family="Arial, Liberation Sans, sans-serif">
+      <text x="62" y="147" font-size="110" font-weight="700" letter-spacing="-5" fill="#f1f8fa">Xeno<tspan fill="#7df0cd">Lib</tspan></text>
+      <text x="70" y="204" font-size="36" letter-spacing=".8" fill="#c2d2e0">Shared Rust crates</text>
+    </g>
+  </g>
+</svg>

@@ -1,6 +1,6 @@
 # Working on XenoLib
 
-- Run the checks in [README](README.md#verify-a-change) with the pinned toolchain.
+- Run the checks in [Contributing](CONTRIBUTING.md#run-the-checks) with the pinned toolchain.
   Keep application code in the consuming repositories.
 - Keep wire identifiers, signature inputs and storage formats stable. Review
   fixture changes independently. Use synthetic examples and test keys only.

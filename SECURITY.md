@@ -1,5 +1,9 @@
-# Reporting a vulnerability
+# Report a vulnerability
 
-Use [private vulnerability reporting](https://github.com/willctl/xenolib/security/advisories/new).
-Include the crate, Git revision, expected behavior and a small reproduction
-with synthetic data. Leave out private keys, tokens and real session files.
+[Send a private report](https://github.com/willctl/xenolib/security/advisories/new)
+before opening a public issue or pull request.
+
+Include the crate name, Git revision and a small example showing what you
+expected and what happened. Describe which operations or records the issue
+affects. Use synthetic data and test keys. Leave out tokens, private keys
+and real session files.
